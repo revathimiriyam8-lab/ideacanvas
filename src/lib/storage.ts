@@ -131,3 +131,70 @@ async function deleteFromStore(storeName: StoreName, id: string): Promise<void> 
       req.onsuccess = () => resolve();
       req.onerror = () => reject(req.error);
     });
+  } catch {
+    // Already removed from localStorage fallback
+  }
+}
+
+export const storage = {
+  // Users
+  async getUsers(): Promise<UserProfile[]> {
+    return getAllFromStore<UserProfile>(STORES.USERS);
+  },
+  async getUserByEmail(email: string): Promise<UserProfile | undefined> {
+    const normalized = email.trim().toLowerCase();
+    const users = await getAllFromStore<UserProfile>(STORES.USERS);
+    return users.find((u) => u.email.toLowerCase() === normalized);
+  },
+  async getUserById(id: string): Promise<UserProfile | undefined> {
+    const users = await getAllFromStore<UserProfile>(STORES.USERS);
+    return users.find((u) => u.id === id);
+  },
+  async saveUser(user: UserProfile): Promise<void> {
+    await putInStore(STORES.USERS, user);
+  },
+
+  // Boards
+  async getBoardsForUser(userId: string): Promise<Board[]> {
+    const all = await getAllFromStore<Board>(STORES.BOARDS);
+    return all
+      .filter((b) => b.userId === userId)
+      .sort((a, b) => b.updatedAt - a.updatedAt);
+  },
+  async getBoardById(id: string): Promise<Board | undefined> {
+    const all = await getAllFromStore<Board>(STORES.BOARDS);
+    return all.find((b) => b.id === id);
+  },
+  async saveBoard(board: Board): Promise<void> {
+    await putInStore(STORES.BOARDS, board);
+  },
+  async deleteBoardPermanently(id: string): Promise<void> {
+    await deleteFromStore(STORES.BOARDS, id);
+  },
+
+  // Folders
+  async getFoldersForUser(userId: string): Promise<Folder[]> {
+    const all = await getAllFromStore<Folder>(STORES.FOLDERS);
+    return all
+      .filter((f) => f.userId === userId)
+      .sort((a, b) => a.createdAt - b.createdAt);
+  },
+  async saveFolder(folder: Folder): Promise<void> {
+    await putInStore(STORES.FOLDERS, folder);
+  },
+  async deleteFolder(id: string): Promise<void> {
+    await deleteFromStore(STORES.FOLDERS, id);
+  },
+
+  // Custom Templates
+  async getCustomTemplates(): Promise<DiagramTemplate[]> {
+    const all = await getAllFromStore<DiagramTemplate>(STORES.TEMPLATES);
+    return all.sort((a, b) => b.updatedAt - a.updatedAt);
+  },
+  async saveCustomTemplate(template: DiagramTemplate): Promise<void> {
+    await putInStore(STORES.TEMPLATES, template);
+  },
+  async deleteCustomTemplate(id: string): Promise<void> {
+    await deleteFromStore(STORES.TEMPLATES, id);
+  },
+};
