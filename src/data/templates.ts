@@ -1074,3 +1074,123 @@ export function createBoardFromTemplate(
     folderId: overrides?.folderId ?? null,
     isFavorite: false,
     isDeleted: false,
+    deletedAt: null,
+    nodes: initialNodes,
+    edges: initialEdges,
+    viewport: { x: 40, y: 40, zoom: 0.9 },
+    gridEnabled: true,
+    snapToGrid: true,
+    gridSize: 16,
+    comments: [],
+    versions: [
+      {
+        id: `ver_${crypto.randomUUID().slice(0, 8)}`,
+        label: 'Initial Board Creation',
+        createdAt: now,
+        authorName: 'Studio System',
+        nodes: cloneNodes(initialNodes),
+        edges: cloneEdges(initialEdges),
+      },
+    ],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
+
+export async function seedUserWorkspaceIfEmpty(userId: string, userName: string): Promise<void> {
+  const existingBoards = await storage.getBoardsForUser(userId);
+  const existingFolders = await storage.getFoldersForUser(userId);
+
+  if (existingBoards.length > 0 || existingFolders.length > 0) {
+    return;
+  }
+
+  const now = Date.now();
+  const folderProduct: Folder = {
+    id: `fld_${crypto.randomUUID().slice(0, 8)}`,
+    userId,
+    name: 'Product Architecture',
+    color: '#6D4AFF',
+    createdAt: now - 500000,
+  };
+  const folderStrategy: Folder = {
+    id: `fld_${crypto.randomUUID().slice(0, 8)}`,
+    userId,
+    name: 'Quarterly Strategy',
+    color: '#1C1B22',
+    createdAt: now - 400000,
+  };
+  const folderWorkshops: Folder = {
+    id: `fld_${crypto.randomUUID().slice(0, 8)}`,
+    userId,
+    name: 'Workshops & UX',
+    color: '#10B981',
+    createdAt: now - 300000,
+  };
+
+  await storage.saveFolder(folderProduct);
+  await storage.saveFolder(folderStrategy);
+  await storage.saveFolder(folderWorkshops);
+
+  const starterConfigs: Array<{
+    tplId: string;
+    title: string;
+    folderId: string;
+    favorite: boolean;
+    ageMs: number;
+    comment?: string;
+  }> = [
+    {
+      tplId: 'tpl_mind_map',
+      title: 'IdeaCanvas Core Architecture Map',
+      folderId: folderProduct.id,
+      favorite: true,
+      ageMs: 3600 * 1000 * 2,
+      comment: 'Double-check export branch coverage before Friday design review.',
+    },
+    {
+      tplId: 'tpl_swot',
+      title: '2026 Competitive SWOT Matrix',
+      folderId: folderStrategy.id,
+      favorite: true,
+      ageMs: 3600 * 1000 * 14,
+    },
+    {
+      tplId: 'tpl_user_journey',
+      title: 'First-Run Onboarding Journey',
+      folderId: folderWorkshops.id,
+      favorite: false,
+      ageMs: 3600 * 1000 * 28,
+    },
+    {
+      tplId: 'tpl_flowchart',
+      title: 'Local Auth & Session Flow',
+      folderId: folderProduct.id,
+      favorite: false,
+      ageMs: 3600 * 1000 * 48,
+    },
+  ];
+
+  for (const cfg of starterConfigs) {
+    const tpl = BUILT_IN_TEMPLATES.find((t) => t.id === cfg.tplId) ?? BUILT_IN_TEMPLATES[0];
+    const board = createBoardFromTemplate(userId, tpl, {
+      title: cfg.title,
+      folderId: cfg.folderId,
+    });
+    board.isFavorite = cfg.favorite;
+    board.createdAt = now - cfg.ageMs;
+    board.updatedAt = now - cfg.ageMs;
+    if (cfg.comment) {
+      board.comments.push({
+        id: `cmt_${crypto.randomUUID().slice(0, 8)}`,
+        nodeId: board.nodes[0]?.id,
+        authorName: userName,
+        authorEmail: 'studio@ideacanvas.local',
+        text: cfg.comment,
+        resolved: false,
+        createdAt: now - cfg.ageMs + 60000,
+      });
+    }
+    await storage.saveBoard(board);
+  }
+}
