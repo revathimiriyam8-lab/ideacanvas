@@ -143,3 +143,75 @@ export const StudioNodeComponent: React.FC<
       className={`relative w-full h-full transition-shadow ${radiusClass} ${
         isGroup ? 'flex flex-col justify-start p-3.5' : 'flex flex-col justify-center px-4 py-3'
       } ${isSticky ? 'shadow-md' : 'shadow-xs'} ${
+        selected ? 'ring-2 ring-[#6D4AFF] ring-offset-1' : ''
+      } ${isPresentationFocus ? 'ring-4 ring-[#6D4AFF]/40' : ''}`}
+      style={{
+        backgroundColor: data.bgColor || '#FFFFFF',
+        borderColor: selected ? '#6D4AFF' : data.borderColor || '#D4D0E5',
+        borderWidth: `${data.borderWidth ?? 1.5}px`,
+        borderStyle: data.borderStyle || 'solid',
+        color: data.textColor || '#1C1B22',
+      }}
+    >
+      <NodeResizer
+        isVisible={Boolean(selected)}
+        minWidth={120}
+        minHeight={48}
+        lineStyle={{ borderColor: '#6D4AFF' }}
+        handleStyle={{
+          width: 8,
+          height: 8,
+          borderRadius: 2,
+          backgroundColor: '#6D4AFF',
+          border: '1px solid #FFFFFF',
+        }}
+      />
+
+      {!isGroup && (
+        <>
+          <Handle type="target" position={Position.Top} id="t" />
+          <Handle type="target" position={Position.Left} id="l" />
+          <Handle type="source" position={Position.Right} id="r" />
+          <Handle type="source" position={Position.Bottom} id="b" />
+        </>
+      )}
+
+      {/* Domain-specific header kickers (plain unboxed text) */}
+      {data.nodeKind === 'org-member' && (data.department || data.roleTitle) && (
+        <div className="text-[10px] font-medium opacity-75 mb-0.5 truncate">
+          {[data.department, data.roleTitle].filter(Boolean).join(' · ')}
+        </div>
+      )}
+
+      {(data.nodeKind === 'timeline-milestone' || data.nodeKind === 'journey-stage') &&
+        (data.phase || data.sentiment) && (
+          <div className="text-[10px] font-semibold opacity-75 mb-0.5 truncate">
+            {[
+              data.phase,
+              data.sentiment === 'positive'
+                ? 'Positive'
+                : data.sentiment === 'friction'
+                  ? 'Friction'
+                  : data.sentiment === 'neutral'
+                    ? 'Neutral'
+                    : null,
+            ]
+              .filter(Boolean)
+              .join(' · ')}
+          </div>
+        )}
+
+      {data.nodeKind === 'swot-card' && data.swotType && (
+        <div className="text-[10px] font-semibold opacity-70 mb-0.5 capitalize">
+          {data.swotType}
+        </div>
+      )}
+
+      {/* Image attachment block */}
+      {data.nodeKind === 'image' && data.imageUrl && (
+        <div className="mb-2 flex-1 min-h-0 overflow-hidden rounded-md border border-[#E4E2EC] bg-[#FAFAFC]">
+          <img
+            src={data.imageUrl}
+            alt={data.attachmentName || data.label}
+            className="w-full h-full object-contain max-h-40"
+          />
