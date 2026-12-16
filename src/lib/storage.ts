@@ -1,0 +1,66 @@
+import type { Board, DiagramTemplate, Folder, UserProfile } from '../types/ideacanvas';
+
+const DB_NAME = 'ideacanvas_studio_db';
+const DB_VERSION = 1;
+
+const STORES = {
+  BOARDS: 'boards',
+  FOLDERS: 'folders',
+  TEMPLATES: 'templates',
+  USERS: 'users',
+} as const;
+
+type StoreName = (typeof STORES)[keyof typeof STORES];
+
+let dbPromise: Promise<IDBDatabase> | null = null;
+
+function openDatabase(): Promise<IDBDatabase> {
+  if (dbPromise) return dbPromise;
+
+  dbPromise = new Promise((resolve, reject) => {
+    if (typeof indexedDB === 'undefined') {
+      dbPromise = null;
+      reject(new Error('IndexedDB is unavailable in this browser context.'));
+      return;
+    }
+
+    const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains(STORES.BOARDS)) {
+        const boardStore = db.createObjectStore(STORES.BOARDS, { keyPath: 'id' });
+        boardStore.createIndex('userId', 'userId', { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORES.FOLDERS)) {
+        const folderStore = db.createObjectStore(STORES.FOLDERS, { keyPath: 'id' });
+        folderStore.createIndex('userId', 'userId', { unique: false });
+      }
+      if (!db.objectStoreNames.contains(STORES.TEMPLATES)) {
+        db.createObjectStore(STORES.TEMPLATES, { keyPath: 'id' });
+      }
+      if (!db.objectStoreNames.contains(STORES.USERS)) {
+        const userStore = db.createObjectStore(STORES.USERS, { keyPath: 'id' });
+        userStore.createIndex('email', 'email', { unique: true });
+      }
+    };
+
+    request.onsuccess = () => {
+      const db = request.result;
+      db.onclose = () => {
+        dbPromise = null;
+      };
+      resolve(db);
+    };
+    request.onerror = () => {
+      dbPromise = null;
+      reject(request.error ?? new Error('Failed to open IndexedDB'));
+    };
+  });
+
+  return dbPromise;
+}
+
+function lsRead<T>(key: string): T[] {
+  try {
+    const raw = localStorage.getItem(`ic_${key}`);
