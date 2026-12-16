@@ -1,0 +1,50 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+@layer base {
+  :root {
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+    --font-body: 'DM Sans', system-ui, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+    --ic-canvas: #FAFAFC;
+    --ic-surface: #FFFFFF;
+    --ic-lavender-tint: #F5F3FF;
+    --ic-lavender-soft: #EDE9FE;
+    --ic-lavender: #6D4AFF;
+    --ic-lavender-hover: #5B38E5;
+    --ic-graphite: #1C1B22;
+    --ic-graphite-muted: #4A4858;
+    --ic-graphite-subtle: #6E6B7D;
+    --ic-border: #E4E2EC;
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--ic-graphite);
+    background-color: var(--ic-canvas);
+  }
+
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* React Flow studio refinement */
+.react-flow__node {
+  font-family: var(--font-body);
+}
+
+.react-flow__handle {
