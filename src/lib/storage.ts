@@ -64,3 +64,70 @@ function openDatabase(): Promise<IDBDatabase> {
 function lsRead<T>(key: string): T[] {
   try {
     const raw = localStorage.getItem(`ic_${key}`);
+    return raw ? (JSON.parse(raw) as T[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function lsWrite<T>(key: string, items: T[]): void {
+  try {
+    localStorage.setItem(`ic_${key}`, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota errors in fallback mirror
+  }
+}
+
+async function getAllFromStore<T>(storeName: StoreName): Promise<T[]> {
+  try {
+    const db = await openDatabase();
+    return await new Promise<T[]>((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readonly');
+      const store = tx.objectStore(storeName);
+      const req = store.getAll();
+      req.onsuccess = () => resolve((req.result as T[]) ?? []);
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    return lsRead<T>(storeName);
+  }
+}
+
+async function putInStore<T extends { id: string }>(storeName: StoreName, item: T): Promise<void> {
+  // Always keep lightweight fallback mirror synced for resilience
+  const current = lsRead<T>(storeName);
+  const idx = current.findIndex((i) => i.id === item.id);
+  if (idx >= 0) {
+    current[idx] = item;
+  } else {
+    current.push(item);
+  }
+  lsWrite(storeName, current);
+
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const req = store.put(item);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
+  } catch {
+    // Already persisted to localStorage fallback
+  }
+}
+
+async function deleteFromStore(storeName: StoreName, id: string): Promise<void> {
+  const current = lsRead<{ id: string }>(storeName).filter((i) => i.id !== id);
+  lsWrite(storeName, current);
+
+  try {
+    const db = await openDatabase();
+    await new Promise<void>((resolve, reject) => {
+      const tx = db.transaction(storeName, 'readwrite');
+      const store = tx.objectStore(storeName);
+      const req = store.delete(id);
+      req.onsuccess = () => resolve();
+      req.onerror = () => reject(req.error);
+    });
