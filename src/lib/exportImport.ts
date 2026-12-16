@@ -172,3 +172,90 @@ export function buildVectorSvgFromBoard(board: Board): string {
   const vbX = minX - padding;
   const vbY = minY - padding;
   const vbW = Math.max(400, maxX - minX + padding * 2);
+  const vbH = Math.max(300, maxY - minY + padding * 2);
+
+  const sortedNodes = [...nodes].sort((a, b) => {
+    const aGroup = a.data.nodeKind === 'group' ? 0 : 1;
+    const bGroup = b.data.nodeKind === 'group' ? 0 : 1;
+    return aGroup - bGroup;
+  });
+
+  const edgeSvg = edges
+    .map((e) => {
+      const src = nodeBoxes.get(e.source);
+      const tgt = nodeBoxes.get(e.target);
+      if (!src || !tgt) return '';
+      const x1 = src.x + src.w / 2;
+      const y1 = src.y + src.h / 2;
+      const x2 = tgt.x + tgt.w / 2;
+      const y2 = tgt.y + tgt.h / 2;
+      const stroke = e.data?.strokeColor ?? '#6E6B7D';
+      const dash = e.data?.dashed ? 'stroke-dasharray="6 4"' : '';
+      const midX = (x1 + x2) / 2;
+      const midY = (y1 + y2) / 2;
+      const label = e.data?.label
+        ? `<rect x="${midX - 42}" y="${midY - 11}" width="84" height="22" rx="6" fill="#FFFFFF" stroke="#E4E2EC"/><text x="${midX}" y="${midY + 4}" text-anchor="middle" font-family="sans-serif" font-size="11" fill="#1C1B22">${escapeXml(e.data.label)}</text>`
+        : '';
+      return `<path d="M ${x1} ${y1} L ${x2} ${y2}" stroke="${escapeXml(stroke)}" stroke-width="2" fill="none" ${dash} marker-end="url(#ic-arrow)"/>${label}`;
+    })
+    .join('\n');
+
+  const nodeSvg = sortedNodes
+    .map((n) => {
+      const box = nodeBoxes.get(n.id)!;
+      const bg = n.data.bgColor ?? '#FFFFFF';
+      const border = n.data.borderColor ?? '#D4D0E5';
+      const text = n.data.textColor ?? '#1C1B22';
+      const rx = n.data.shape === 'pill' ? box.h / 2 : n.data.shape === 'rectangle' ? 4 : 12;
+      const dash = n.data.borderStyle === 'dashed' ? 'stroke-dasharray="6 4"' : '';
+      const labelY = n.data.nodeKind === 'group' ? box.y + 24 : box.y + box.h / 2 + (n.data.description ? -4 : 4);
+      const labelX = n.data.nodeKind === 'group' ? box.x + 16 : box.x + box.w / 2;
+      const anchor = n.data.nodeKind === 'group' ? 'start' : 'middle';
+      const desc =
+        n.data.description && n.data.nodeKind !== 'group'
+          ? `<text x="${box.x + box.w / 2}" y="${box.y + box.h / 2 + 16}" text-anchor="middle" font-family="sans-serif" font-size="11" opacity="0.78" fill="${escapeXml(text)}">${escapeXml(n.data.description.slice(0, 44))}</text>`
+          : '';
+      return `<g>
+        <rect x="${box.x}" y="${box.y}" width="${box.w}" height="${box.h}" rx="${rx}" fill="${escapeXml(bg)}" stroke="${escapeXml(border)}" stroke-width="${n.data.borderWidth ?? 1.5}" ${dash}/>
+        <text x="${labelX}" y="${labelY}" text-anchor="${anchor}" font-family="sans-serif" font-weight="600" font-size="13" fill="${escapeXml(text)}">${escapeXml(n.data.label.slice(0, 42))}</text>
+        ${desc}
+      </g>`;
+    })
+    .join('\n');
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${Math.round(vbW)}" height="${Math.round(vbH)}" viewBox="${Math.round(vbX)} ${Math.round(vbY)} ${Math.round(vbW)} ${Math.round(vbH)}">
+  <defs>
+    <marker id="ic-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#6E6B7D"/>
+    </marker>
+  </defs>
+  <rect x="${vbX}" y="${vbY}" width="${vbW}" height="${vbH}" fill="#FAFAFC"/>
+  ${edgeSvg}
+  ${nodeSvg}
+</svg>`;
+}
+
+export function exportBoardToSvg(board: Board): void {
+  const svgString = buildVectorSvgFromBoard(board);
+  const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  triggerDownload(blob, `${sanitizeFileName(board.title)}.svg`);
+}
+
+export async function exportBoardToPng(board: Board, canvasElement: HTMLElement | null): Promise<void> {
+  if (canvasElement) {
+    try {
+      const dataUrl = await toPng(canvasElement, {
+        backgroundColor: '#FAFAFC',
+        pixelRatio: 2,
+        filter: (node) => {
+          if (!(node instanceof HTMLElement)) return true;
+          return !node.classList.contains('react-flow__controls') && !node.classList.contains('react-flow__minimap');
+        },
+      });
+      triggerDownload(dataUrl, `${sanitizeFileName(board.title)}.png`);
+      return;
+    } catch {
+      // Fallback to SVG-to-Canvas rasterization
+    }
+  }
