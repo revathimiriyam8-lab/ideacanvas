@@ -48,3 +48,53 @@ export interface CanvasNodeData extends Record<string, unknown> {
 }
 
 export type StudioNode = Node<CanvasNodeData, string>;
+
+export interface CanvasEdgeData extends Record<string, unknown> {
+  label?: string;
+  edgeKind?: 'bezier' | 'smoothstep' | 'step' | 'straight';
+  strokeColor?: string;
+  dashed?: boolean;
+  arrowEnd?: boolean;
+  arrowStart?: boolean;
+  animated?: boolean;
+}
+
+export type StudioEdge = Edge<CanvasEdgeData>;
+
+export interface BoardComment {
+  id: string;
+  nodeId?: string;
+  authorName: string;
+  authorEmail: string;
+  text: string;
+  resolved: boolean;
+  createdAt: number;
+}
+
+export interface BoardVersion {
+  id: string;
+  label: string;
+  createdAt: number;
+  authorName: string;
+  nodes: StudioNode[];
+  edges: StudioEdge[];
+}
+
+export interface Folder {
+  id: string;
+  userId: string;
+  name: string;
+  color: string;
+  createdAt: number;
+}
+
+export interface Board {
+  id: string;
+  userId: string;
+  title: string;
+  description: string;
+  category: DiagramCategory;
+  folderId: string | null;
+  isFavorite: boolean;
+  isDeleted: boolean;
+  deletedAt: number | null;
