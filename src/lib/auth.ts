@@ -67,3 +67,72 @@ export async function ensureDemoUserExists(): Promise<UserProfile> {
   const passwordHash = await hashPassword(DEMO_ACCOUNT_PASSWORD);
   const demoUser: UserProfile = {
     id: 'user_demo_studio',
+    name: 'Elena Vance',
+    email: DEMO_ACCOUNT_EMAIL,
+    passwordHash,
+    role: 'Principal Systems Architect',
+    organization: 'Northstar Product Lab',
+    avatarColor: '#6D4AFF',
+    createdAt: Date.now(),
+  };
+  await storage.saveUser(demoUser);
+  return demoUser;
+}
+
+export async function loginWithEmail(
+  email: string,
+  password: string
+): Promise<{ user: UserProfile; session: AuthSession }> {
+  const normalized = email.trim().toLowerCase();
+  if (!normalized || !password) {
+    throw new Error('Please enter both your email address and password.');
+  }
+
+  if (normalized === DEMO_ACCOUNT_EMAIL) {
+    await ensureDemoUserExists();
+  }
+
+  const user = await storage.getUserByEmail(normalized);
+  if (!user) {
+    throw new Error('No local account matches that email address.');
+  }
+
+  const candidateHash = await hashPassword(password);
+  if (candidateHash !== user.passwordHash) {
+    throw new Error('Incorrect password for this local account.');
+  }
+
+  const session: AuthSession = {
+    userId: user.id,
+    email: user.email,
+    isDemo: user.email === DEMO_ACCOUNT_EMAIL,
+    createdAt: Date.now(),
+    expiresAt: Date.now() + SESSION_DURATION_MS,
+  };
+  saveSession(session);
+  return { user, session };
+}
+
+export async function loginAsDemoUser(): Promise<{ user: UserProfile; session: AuthSession }> {
+  const user = await ensureDemoUserExists();
+  const session: AuthSession = {
+    userId: user.id,
+    email: user.email,
+    isDemo: true,
+    createdAt: Date.now(),
+    expiresAt: Date.now() + SESSION_DURATION_MS,
+  };
+  saveSession(session);
+  return { user, session };
+}
+
+export async function registerLocalUser(params: {
+  name: string;
+  email: string;
+  password: string;
+  role: string;
+  organization: string;
+}): Promise<{ user: UserProfile; session: AuthSession }> {
+  const name = params.name.trim();
+  const email = params.email.trim().toLowerCase();
+  if (name.length < 2) {
