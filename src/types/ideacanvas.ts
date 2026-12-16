@@ -98,3 +98,54 @@ export interface Board {
   isFavorite: boolean;
   isDeleted: boolean;
   deletedAt: number | null;
+  nodes: StudioNode[];
+  edges: StudioEdge[];
+  viewport: { x: number; y: number; zoom: number };
+  gridEnabled: boolean;
+  snapToGrid: boolean;
+  gridSize: number;
+  comments: BoardComment[];
+  versions: BoardVersion[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface DiagramTemplate {
+  id: string;
+  title: string;
+  description: string;
+  category: DiagramCategory;
+  isCustom?: boolean;
+  userId?: string;
+  nodes: StudioNode[];
+  edges: StudioEdge[];
+  createdAt: number;
+  updatedAt: number;
+}
+
+export interface UserProfile {
+  id: string;
+  name: string;
+  email: string;
+  passwordHash: string;
+  role: string;
+  organization: string;
+  avatarColor: string;
+  createdAt: number;
+}
+
+export interface AuthSession {
+  userId: string;
+  email: string;
+  isDemo: boolean;
+  createdAt: number;
+  expiresAt: number;
+}
+
+export type AppRoute =
+  | { view: 'landing' }
+  | { view: 'login' }
+  | { view: 'register' }
+  | { view: 'dashboard'; tab?: 'all' | 'recent' | 'favorites' | 'templates' | 'trash' | 'settings' }
+  | { view: 'canvas'; boardId: string }
+  | { view: 'template-editor'; templateId: string };
