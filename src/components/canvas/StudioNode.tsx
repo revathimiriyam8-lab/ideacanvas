@@ -70,3 +70,76 @@ export const StudioNodeComponent: React.FC<
       >
         <NodeResizer
           isVisible={Boolean(selected)}
+          minWidth={130}
+          minHeight={76}
+          lineStyle={{ borderColor: '#6D4AFF' }}
+          handleStyle={{
+            width: 8,
+            height: 8,
+            borderRadius: 2,
+            backgroundColor: '#6D4AFF',
+            border: '1px solid #FFFFFF',
+          }}
+        />
+        <svg
+          viewBox="0 0 100 100"
+          preserveAspectRatio="none"
+          className="absolute inset-0 w-full h-full pointer-events-none"
+        >
+          <polygon
+            points="50,2 98,50 50,98 2,50"
+            fill={data.bgColor || '#F5F3FF'}
+            stroke={selected ? '#6D4AFF' : data.borderColor || '#6D4AFF'}
+            strokeWidth={selected ? 2.5 : data.borderWidth || 1.5}
+            strokeDasharray={
+              data.borderStyle === 'dashed'
+                ? '5 3'
+                : data.borderStyle === 'dotted'
+                  ? '2 2'
+                  : undefined
+            }
+          />
+        </svg>
+
+        <Handle type="target" position={Position.Top} id="t" />
+        <Handle type="target" position={Position.Left} id="l" />
+        <Handle type="source" position={Position.Right} id="r" />
+        <Handle type="source" position={Position.Bottom} id="b" />
+
+        <div
+          className="relative z-10 px-6 text-center max-w-[85%]"
+          style={{ color: data.textColor || '#1C1B22' }}
+        >
+          {editing ? (
+            <textarea
+              ref={inputRef}
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onBlur={commitEdit}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  commitEdit();
+                }
+                if (e.key === 'Escape') {
+                  setDraft(data.label);
+                  setEditing(false);
+                }
+              }}
+              className="w-full bg-white/90 text-[#1C1B22] text-xs font-semibold text-center rounded p-1 border border-[#6D4AFF] focus:outline-none resize-none"
+              rows={2}
+            />
+          ) : (
+            <div className="text-xs font-semibold leading-snug">{data.label}</div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      onDoubleClick={() => setEditing(true)}
+      className={`relative w-full h-full transition-shadow ${radiusClass} ${
+        isGroup ? 'flex flex-col justify-start p-3.5' : 'flex flex-col justify-center px-4 py-3'
+      } ${isSticky ? 'shadow-md' : 'shadow-xs'} ${
