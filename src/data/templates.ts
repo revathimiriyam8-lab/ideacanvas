@@ -954,3 +954,123 @@ export const BUILT_IN_TEMPLATES: DiagramTemplate[] = [
         },
       },
     ],
+    edges: [edge('e-bs-1', 'bs-s2', 'bs-s3', 'Pairs with', 'bezier', true)],
+  },
+  {
+    id: 'tpl_timeline',
+    title: 'Annual Product Roadmap Timeline',
+    description: 'Sequential quarterly milestones tracking research, beta launch, and enterprise rollout.',
+    category: 'timeline',
+    createdAt: BASE_TIME,
+    updatedAt: BASE_TIME,
+    nodes: [
+      {
+        id: 'tl-1',
+        type: 'studio',
+        position: { x: 40, y: 140 },
+        style: { width: 210, height: 95 },
+        data: {
+          label: 'Core Canvas Engine',
+          description: 'Infinite pan/zoom & 10 modules',
+          phase: 'Q1 2026',
+          nodeKind: 'timeline-milestone',
+          bgColor: '#FFFFFF',
+          borderColor: '#6D4AFF',
+          textColor: '#1C1B22',
+          borderStyle: 'solid',
+          borderWidth: 1.5,
+          shape: 'rounded',
+          presentationOrder: 1,
+        },
+      },
+      {
+        id: 'tl-2',
+        type: 'studio',
+        position: { x: 300, y: 140 },
+        style: { width: 210, height: 95 },
+        data: {
+          label: 'Template Studio',
+          description: 'Custom template authoring & sharing',
+          phase: 'Q2 2026',
+          nodeKind: 'timeline-milestone',
+          bgColor: '#F5F3FF',
+          borderColor: '#6D4AFF',
+          textColor: '#1C1B22',
+          borderStyle: 'solid',
+          borderWidth: 1.5,
+          shape: 'rounded',
+          presentationOrder: 2,
+        },
+      },
+      {
+        id: 'tl-3',
+        type: 'studio',
+        position: { x: 560, y: 140 },
+        style: { width: 210, height: 95 },
+        data: {
+          label: 'Version Snapshots',
+          description: 'Time-travel restore & annotations',
+          phase: 'Q3 2026',
+          nodeKind: 'timeline-milestone',
+          bgColor: '#FFFFFF',
+          borderColor: '#6D4AFF',
+          textColor: '#1C1B22',
+          borderStyle: 'solid',
+          borderWidth: 1.5,
+          shape: 'rounded',
+          presentationOrder: 3,
+        },
+      },
+      {
+        id: 'tl-4',
+        type: 'studio',
+        position: { x: 820, y: 140 },
+        style: { width: 210, height: 95 },
+        data: {
+          label: 'Enterprise GA',
+          description: 'Vector SVG, PNG & JSON bundles',
+          phase: 'Q4 2026',
+          nodeKind: 'timeline-milestone',
+          bgColor: '#1C1B22',
+          borderColor: '#1C1B22',
+          textColor: '#FFFFFF',
+          borderStyle: 'solid',
+          borderWidth: 1.5,
+          shape: 'rounded',
+          presentationOrder: 4,
+        },
+      },
+    ],
+    edges: [
+      edge('e-tl-1', 'tl-1', 'tl-2', 'Phase 1', 'straight'),
+      edge('e-tl-2', 'tl-2', 'tl-3', 'Phase 2', 'straight'),
+      edge('e-tl-3', 'tl-3', 'tl-4', 'Phase 3', 'straight'),
+    ],
+  },
+];
+
+export function cloneNodes(nodes: StudioNode[]): StudioNode[] {
+  return JSON.parse(JSON.stringify(nodes)) as StudioNode[];
+}
+
+export function cloneEdges(edges: StudioEdge[]): StudioEdge[] {
+  return JSON.parse(JSON.stringify(edges)) as StudioEdge[];
+}
+
+export function createBoardFromTemplate(
+  userId: string,
+  template: DiagramTemplate,
+  overrides?: { title?: string; folderId?: string | null }
+): Board {
+  const now = Date.now();
+  const initialNodes = cloneNodes(template.nodes);
+  const initialEdges = cloneEdges(template.edges);
+  return {
+    id: `brd_${crypto.randomUUID().slice(0, 10)}`,
+    userId,
+    title: overrides?.title?.trim() || template.title,
+    description: template.description,
+    category: template.category,
+    folderId: overrides?.folderId ?? null,
+    isFavorite: false,
+    isDeleted: false,
