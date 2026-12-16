@@ -136,3 +136,73 @@ export async function registerLocalUser(params: {
   const name = params.name.trim();
   const email = params.email.trim().toLowerCase();
   if (name.length < 2) {
+    throw new Error('Display name must be at least 2 characters.');
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    throw new Error('Enter a valid email address.');
+  }
+  if (params.password.length < 6) {
+    throw new Error('Password must be at least 6 characters.');
+  }
+
+  const existing = await storage.getUserByEmail(email);
+  if (existing) {
+    throw new Error('An account with this email already exists in local storage.');
+  }
+
+  const passwordHash = await hashPassword(params.password);
+  const newUser: UserProfile = {
+    id: `user_${crypto.randomUUID().slice(0, 8)}`,
+    name,
+    email,
+    passwordHash,
+    role: params.role.trim() || 'Visual Thinker',
+    organization: params.organization.trim() || 'Independent Studio',
+    avatarColor: '#6D4AFF',
+    createdAt: Date.now(),
+  };
+
+  await storage.saveUser(newUser);
+  const session: AuthSession = {
+    userId: newUser.id,
+    email: newUser.email,
+    isDemo: false,
+    createdAt: Date.now(),
+    expiresAt: Date.now() + SESSION_DURATION_MS,
+  };
+  saveSession(session);
+  return { user: newUser, session };
+}
+
+export async function updateLocalProfile(
+  userId: string,
+  updates: Partial<Pick<UserProfile, 'name' | 'role' | 'organization' | 'avatarColor'>>
+): Promise<UserProfile> {
+  const existing = await storage.getUserById(userId);
+  if (!existing) {
+    throw new Error('User profile not found.');
+  }
+  const updated: UserProfile = { ...existing, ...updates };
+  await storage.saveUser(updated);
+  return updated;
+}
+
+export async function updateLocalPassword(
+  userId: string,
+  currentPassword: string,
+  newPassword: string
+): Promise<void> {
+  const existing = await storage.getUserById(userId);
+  if (!existing) throw new Error('User not found.');
+
+  const currentHash = await hashPassword(currentPassword);
+  if (currentHash !== existing.passwordHash) {
+    throw new Error('Current password is incorrect.');
+  }
+  if (newPassword.length < 6) {
+    throw new Error('New password must be at least 6 characters.');
+  }
+
+  const nextHash = await hashPassword(newPassword);
+  await storage.saveUser({ ...existing, passwordHash: nextHash });
+}
