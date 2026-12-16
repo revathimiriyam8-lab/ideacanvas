@@ -354,3 +354,75 @@ export const DIAGRAM_MODULES: DiagramModuleSpec[] = [
     defaultEdgeKind: 'bezier',
     palettePresets: [
       {
+        label: 'Cluster Frame',
+        nodeKind: 'group',
+        bgColor: '#F5F3FF',
+        borderColor: '#C4B5FD',
+        textColor: '#1C1B22',
+        shape: 'rectangle',
+        defaultLabel: 'Theme Cluster',
+      },
+      {
+        label: 'Lavender Note',
+        nodeKind: 'sticky',
+        bgColor: '#EDE9FE',
+        borderColor: '#A78BFA',
+        textColor: '#1C1B22',
+        shape: 'sticky',
+        defaultLabel: 'New Workshop Idea',
+      },
+      {
+        label: 'Warm Note',
+        nodeKind: 'sticky',
+        bgColor: '#FEF9C3',
+        borderColor: '#EAB308',
+        textColor: '#1C1B22',
+        shape: 'sticky',
+        defaultLabel: 'Actionable Proposal',
+      },
+    ],
+  },
+  {
+    id: 'timeline',
+    name: 'Timeline Diagrams',
+    shortName: 'Timeline',
+    description: 'Chronological roadmaps with dated milestones, deliverables, and dependency arrows.',
+    useCase: 'Product roadmaps, academic schedules, and release milestones.',
+    defaultEdgeKind: 'straight',
+    palettePresets: [
+      {
+        label: 'Milestone',
+        nodeKind: 'timeline-milestone',
+        bgColor: '#FFFFFF',
+        borderColor: '#6D4AFF',
+        textColor: '#1C1B22',
+        shape: 'rounded',
+        defaultLabel: 'Release Milestone',
+        phase: 'Q2 2026',
+      },
+      {
+        label: 'Major Launch',
+        nodeKind: 'timeline-milestone',
+        bgColor: '#1C1B22',
+        borderColor: '#1C1B22',
+        textColor: '#FFFFFF',
+        shape: 'rounded',
+        defaultLabel: 'General Availability',
+        phase: 'Q4 2026',
+      },
+      {
+        label: 'Track Header',
+        nodeKind: 'group',
+        bgColor: '#F8F7FC',
+        borderColor: '#D4D0E5',
+        textColor: '#1C1B22',
+        shape: 'rectangle',
+        defaultLabel: 'Engineering Track',
+      },
+    ],
+  },
+];
+
+export function getModuleSpec(category: DiagramCategory): DiagramModuleSpec {
+  return DIAGRAM_MODULES.find((m) => m.id === category) ?? DIAGRAM_MODULES[0];
+}
