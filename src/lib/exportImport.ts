@@ -85,3 +85,90 @@ export function parseWorkspaceBackup(
     customTemplates?: DiagramTemplate[];
   };
 
+  if (parsed.schema !== 'ideacanvas.workspace-backup.v1' || !Array.isArray(parsed.boards)) {
+    throw new Error('Invalid workspace backup file. Expected an IdeaCanvas backup JSON.');
+  }
+
+  const now = Date.now();
+  const folderIdMap = new Map<string, string>();
+
+  const folders: Folder[] = (Array.isArray(parsed.folders) ? parsed.folders : []).map((f) => {
+    const newId = `fld_${crypto.randomUUID().slice(0, 8)}`;
+    folderIdMap.set(f.id, newId);
+    return {
+      ...f,
+      id: newId,
+      userId,
+      createdAt: f.createdAt ?? now,
+    };
+  });
+
+  const boards: Board[] = parsed.boards
+    .filter((b) => Array.isArray(b.nodes) && Array.isArray(b.edges))
+    .map((b) => ({
+      ...b,
+      id: `brd_${crypto.randomUUID().slice(0, 10)}`,
+      userId,
+      folderId: b.folderId ? folderIdMap.get(b.folderId) ?? null : null,
+      comments: Array.isArray(b.comments) ? b.comments : [],
+      versions: Array.isArray(b.versions) ? b.versions : [],
+      updatedAt: b.updatedAt ?? now,
+      createdAt: b.createdAt ?? now,
+    }));
+
+  const customTemplates: DiagramTemplate[] = (
+    Array.isArray(parsed.customTemplates) ? parsed.customTemplates : []
+  )
+    .filter((t) => Array.isArray(t.nodes) && Array.isArray(t.edges))
+    .map((t) => ({
+      ...t,
+      id: `ctpl_${crypto.randomUUID().slice(0, 8)}`,
+      isCustom: true,
+      userId,
+      updatedAt: t.updatedAt ?? now,
+      createdAt: t.createdAt ?? now,
+    }));
+
+  return { boards, folders, customTemplates };
+}
+
+function escapeXml(str: string): string {
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+export function buildVectorSvgFromBoard(board: Board): string {
+  const nodes = board.nodes;
+  const edges = board.edges;
+
+  if (nodes.length === 0) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="450" viewBox="0 0 800 450"><rect width="800" height="450" fill="#FAFAFC"/><text x="400" y="225" text-anchor="middle" fill="#6E6B7D" font-family="sans-serif" font-size="16">${escapeXml(board.title)} (Empty Canvas)</text></svg>`;
+  }
+
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+
+  const nodeBoxes = new Map<string, { x: number; y: number; w: number; h: number }>();
+
+  for (const node of nodes) {
+    const w = Number(node.style?.width ?? node.measured?.width ?? 200);
+    const h = Number(node.style?.height ?? node.measured?.height ?? 76);
+    const x = node.position.x;
+    const y = node.position.y;
+    nodeBoxes.set(node.id, { x, y, w, h });
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x + w);
+    maxY = Math.max(maxY, y + h);
+  }
+
+  const padding = 48;
+  const vbX = minX - padding;
+  const vbY = minY - padding;
+  const vbW = Math.max(400, maxX - minX + padding * 2);
