@@ -48,3 +48,53 @@
 }
 
 .react-flow__handle {
+  width: 9px;
+  height: 9px;
+  border-radius: 9999px;
+  background-color: #FFFFFF;
+  border: 2px solid #6D4AFF;
+  transition: transform 150ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease;
+}
+
+.react-flow__handle:hover {
+  transform: scale(1.25);
+  background-color: #6D4AFF;
+}
+
+.react-flow__controls {
+  box-shadow: 0 4px 16px rgba(28, 27, 34, 0.08);
+  border: 1px solid #E4E2EC;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.react-flow__controls-button {
+  background-color: #FFFFFF;
+  border-bottom: 1px solid #E4E2EC;
+  color: #1C1B22;
+}
+
+.react-flow__controls-button:hover {
+  background-color: #F5F3FF;
+  color: #6D4AFF;
+}
+
+.react-flow__minimap {
+  border: 1px solid #E4E2EC;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(28, 27, 34, 0.06);
+  overflow: hidden;
+}
+
+.react-flow__selection {
+  background: rgba(109, 74, 255, 0.08);
+  border: 1px solid #6D4AFF;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
