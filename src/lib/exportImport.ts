@@ -259,3 +259,91 @@ export async function exportBoardToPng(board: Board, canvasElement: HTMLElement 
       // Fallback to SVG-to-Canvas rasterization
     }
   }
+
+  const svg = buildVectorSvgFromBoard(board);
+  const svgBlob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  await new Promise<void>((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = img.width * 2;
+      canvas.height = img.height * 2;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        ctx.scale(2, 2);
+        ctx.drawImage(img, 0, 0);
+        triggerDownload(canvas.toDataURL('image/png'), `${sanitizeFileName(board.title)}.png`);
+      }
+      URL.revokeObjectURL(url);
+      resolve();
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('Failed to render PNG export.'));
+    };
+    img.src = url;
+  });
+}
+
+const VALID_CATEGORIES = new Set<DiagramCategory>([
+  'mind-map',
+  'flowchart',
+  'process',
+  'org-chart',
+  'concept-map',
+  'user-journey',
+  'decision-tree',
+  'swot',
+  'brainstorm',
+  'timeline',
+]);
+
+export function parseImportedBoardJson(rawText: string, userId: string): Board {
+  const parsed = JSON.parse(rawText) as {
+    board?: Partial<Board>;
+  } & Partial<Board>;
+
+  const source: Partial<Board> = parsed.board ?? parsed;
+  if (!Array.isArray(source.nodes) || !Array.isArray(source.edges)) {
+    throw new Error('Invalid IdeaCanvas file: missing nodes or edges array.');
+  }
+
+  const now = Date.now();
+  const category: DiagramCategory =
+    source.category && VALID_CATEGORIES.has(source.category) ? source.category : 'mind-map';
+
+  return {
+    id: `brd_${crypto.randomUUID().slice(0, 10)}`,
+    userId,
+    title: `${(source.title || 'Imported Board').trim()}`,
+    description: source.description || 'Imported from IdeaCanvas JSON file',
+    category,
+    folderId: null,
+    isFavorite: false,
+    isDeleted: false,
+    deletedAt: null,
+    nodes: source.nodes,
+    edges: source.edges,
+    viewport: source.viewport ?? { x: 40, y: 40, zoom: 0.9 },
+    gridEnabled: source.gridEnabled ?? true,
+    snapToGrid: source.snapToGrid ?? true,
+    gridSize: source.gridSize ?? 16,
+    comments: Array.isArray(source.comments) ? source.comments : [],
+    versions:
+      Array.isArray(source.versions) && source.versions.length > 0
+        ? source.versions
+        : [
+            {
+              id: `ver_${crypto.randomUUID().slice(0, 8)}`,
+              label: 'Imported Snapshot',
+              createdAt: now,
+              authorName: 'File Import',
+              nodes: source.nodes,
+              edges: source.edges,
+            },
+          ],
+    createdAt: now,
+    updatedAt: now,
+  };
+}
