@@ -310,3 +310,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
               </a>
               <a
                 href="#use-cases"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#1C1B22]"
+              >
+                Use Cases
+              </a>
+              <a
+                href="#faq"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#1C1B22]"
+              >
+                FAQ
+              </a>
+            </div>
+            {!isAuthenticated && (
+              <div className="pt-2 border-t border-[#E4E2EC] flex items-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onNavigateLogin();
+                  }}
+                  className="flex-1 py-2 text-xs font-medium text-[#1C1B22] border border-[#E4E2EC] rounded-lg cursor-pointer"
+                >
+                  Log In
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onNavigateRegister();
+                  }}
+                  className="flex-1 py-2 text-xs font-medium text-white bg-[#6D4AFF] rounded-lg cursor-pointer"
+                >
+                  Get Started
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+      </header>
+
+      <main id="top">
+        {/* Hero Section */}
+        <section className="max-w-7xl mx-auto px-6 pt-14 pb-20 lg:pt-20 lg:pb-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
+            <div className="lg:col-span-5 flex flex-col justify-center">
+              <p className="text-xs font-medium tracking-wide text-[#6D4AFF] mb-4">
+                Visual Thinking Studio · Local-First Architecture
+              </p>
+              <h1
+                className="font-display font-bold tracking-tight text-[#1C1B22] leading-[1.08] mb-6"
+                style={{ fontSize: 'clamp(2.25rem, 3.6vw, 3.35rem)', textWrap: 'balance' }}
+              >
+                Think Visually. Connect Ideas. Build Better Concepts.
+              </h1>
+              <p className="text-base text-[#4A4858] leading-relaxed mb-8 max-w-xl">
+                IdeaCanvas combines an infinite pannable canvas, ten domain-specific diagramming
+                modules, local version history, and presentation walkthroughs in one quiet lavender
+                and graphite workspace.
+              </p>
+
+              <div className="flex flex-wrap items-center gap-4">
+                <button
+                  type="button"
+                  onClick={isAuthenticated ? onOpenDashboard : onNavigateRegister}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>{isAuthenticated ? 'Enter Workspace' : 'Get Started Free'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={handleDemoClick}
+                  disabled={demoLoading}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium text-[#1C1B22] bg-white border border-[#E4E2EC] hover:border-[#6D4AFF] hover:bg-[#F5F3FF] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>{demoLoading ? 'Preparing Studio...' : 'Launch Demo Workspace'}</span>
+                </button>
+              </div>
+
+              {demoError && (
+                <div
+                  role="alert"
+                  className="mt-4 px-3.5 py-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]"
+                >
+                  {demoError}
+                </div>
+              )}
+
+              <div className="mt-8 pt-6 border-t border-[#E4E2EC] flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-[#6E6B7D]">
+                <span>10 Diagram Modules</span>
+                <span aria-hidden="true">·</span>
+                <span>IndexedDB Persistence</span>
+                <span aria-hidden="true">·</span>
+                <span>PNG, SVG & JSON Export</span>
+              </div>
+            </div>
+
+            {/* Interactive Animated Diagram Demonstration */}
+            <div className="lg:col-span-7 flex flex-col bg-white border border-[#E4E2EC] rounded-xl overflow-hidden">
+              <div className="px-4 py-3 border-b border-[#E4E2EC] bg-[#F8F7FC] flex flex-wrap items-center justify-between gap-3">
+                <div className="flex items-center gap-1 p-1 bg-[#EDE9FE]/70 rounded-lg">
+                  {(
+                    [
