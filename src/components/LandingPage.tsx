@@ -622,3 +622,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         strokeWidth="2"
                       />
                       <text
+                        x="300"
+                        y="149"
+                        textAnchor="middle"
+                        fill="#1C1B22"
+                        fontSize="12"
+                        fontWeight="600"
+                      >
+                        Valid Schema?
+                      </text>
+                    </g>
+
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => setSelectedDemoNode('Prompt Correction')}
+                    >
+                      <rect
+                        x="65"
+                        y="210"
+                        width="160"
+                        height="56"
+                        rx="8"
+                        fill={activePulseStep === 1 ? '#FEF2F2' : '#FFFFFF'}
+                        stroke={activePulseStep === 1 ? '#EF4444' : '#D4D0E5'}
+                        strokeWidth="1.75"
+                      />
+                      <text
+                        x="145"
+                        y="242"
+                        textAnchor="middle"
+                        fill="#1C1B22"
+                        fontSize="12.5"
+                        fontWeight="600"
+                      >
+                        Prompt Correction
+                      </text>
+                    </g>
+
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => setSelectedDemoNode('Commit to IndexedDB')}
+                    >
+                      <rect
+                        x="375"
+                        y="210"
+                        width="160"
+                        height="56"
+                        rx="8"
+                        fill={activePulseStep === 2 ? '#EDE9FE' : '#FFFFFF'}
+                        stroke="#6D4AFF"
+                        strokeWidth="1.75"
+                      />
+                      <text
+                        x="455"
+                        y="242"
+                        textAnchor="middle"
+                        fill="#1C1B22"
+                        fontSize="12.5"
+                        fontWeight="600"
+                      >
+                        Commit to IndexedDB
+                      </text>
+                    </g>
+                  </svg>
+                )}
+
+                {demoMode === 'swot' && (
+                  <div className="grid grid-cols-2 gap-3 w-full max-w-[540px]">
+                    {[
+                      {
+                        title: 'Strengths',
+                        item: 'Infinite pan/zoom canvas with local speed',
+                        bg: 'bg-[#ECFDF5]',
+                        border: 'border-[#6EE7B7]',
+                        idx: 0,
+                      },
+                      {
+                        title: 'Weaknesses',
+                        item: 'Browser-scoped storage requires JSON export',
+                        bg: 'bg-[#FFFBEB]',
+                        border: 'border-[#FCD34D]',
+                        idx: 1,
+                      },
+                      {
+                        title: 'Opportunities',
+                        item: 'Offline-first teams in regulated industries',
+                        bg: 'bg-[#F5F3FF]',
+                        border: 'border-[#C4B5FD]',
+                        idx: 2,
+                      },
+                      {
+                        title: 'Threats',
+                        item: 'Legacy suites with heavy subscription lock-in',
+                        bg: 'bg-[#FEF2F2]',
+                        border: 'border-[#FCA5A5]',
+                        idx: 3,
+                      },
+                    ].map((q) => (
+                      <button
+                        key={q.title}
+                        type="button"
+                        onClick={() => setSelectedDemoNode(`${q.title} Quadrant`)}
+                        className={`text-left p-4 rounded-lg border transition-transform duration-200 cursor-pointer ${q.bg} ${q.border} ${
+                          activePulseStep === q.idx ? 'ring-2 ring-[#6D4AFF]' : ''
+                        }`}
