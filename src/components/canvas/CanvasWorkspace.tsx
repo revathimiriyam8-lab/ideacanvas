@@ -858,3 +858,175 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
               }`}
               title="Toggle node tools"
               aria-label="Toggle node tools"
+            >
+              <PanelLeft className="w-4 h-4" />
+            </button>
+
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              className="font-display text-sm font-bold text-[#1C1B22] bg-transparent border border-transparent hover:border-[#E4E2EC] focus:border-[#6D4AFF] focus:bg-white rounded-md px-2 py-1 focus:outline-none min-w-[110px] sm:min-w-[140px] max-w-[160px] sm:max-w-[260px] truncate"
+              aria-label="Board title"
+            />
+
+            <span className="hidden xl:inline text-xs text-[#6E6B7D]">
+              {mode === 'template' ? 'Template Editor' : moduleSpec.shortName}
+            </span>
+            {mode === 'board' && (
+              <span className="hidden md:inline text-[11px] text-[#6E6B7D] font-mono-tabular">
+                {saveStatus === 'saving' ? 'Saving...' : 'Saved locally'}
+              </span>
+            )}
+          </div>
+
+          <div className="flex items-center gap-1">
+            <button
+              type="button"
+              onClick={handleUndo}
+              disabled={undoStack.length === 0}
+              className="p-2 rounded-lg text-[#4A4858] hover:bg-[#F5F3FF] disabled:opacity-35 cursor-pointer"
+              title="Undo (Ctrl+Z)"
+            >
+              <Undo2 className="w-4 h-4" />
+            </button>
+            <button
+              type="button"
+              onClick={handleRedo}
+              disabled={redoStack.length === 0}
+              className="p-2 rounded-lg text-[#4A4858] hover:bg-[#F5F3FF] disabled:opacity-35 cursor-pointer"
+              title="Redo (Ctrl+Y)"
+            >
+              <Redo2 className="w-4 h-4" />
+            </button>
+            <div className="hidden sm:block w-px h-5 bg-[#E4E2EC] mx-1" />
+            <button
+              type="button"
+              onClick={() => reactFlow.fitView({ duration: 300, padding: 0.2 })}
+              className="hidden sm:inline-flex p-2 rounded-lg text-[#4A4858] hover:bg-[#F5F3FF] cursor-pointer"
+              title="Fit diagram to screen"
+            >
+              <Maximize2 className="w-4 h-4" />
+            </button>
+
+            <div className="relative hidden md:block ml-2">
+              <Search className="w-3.5 h-3.5 text-[#6E6B7D] absolute left-2.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={boardSearch}
+                onChange={(e) => setBoardSearch(e.target.value)}
+                placeholder="Find node..."
+                className="pl-8 pr-3 py-1.5 text-xs bg-[#FAFAFC] border border-[#E4E2EC] rounded-lg w-36 xl:w-44 focus:outline-none focus:border-[#6D4AFF]"
+              />
+              {boardSearch.trim() && (
+                <div className="absolute left-0 top-full mt-1 w-60 bg-white border border-[#E4E2EC] rounded-lg shadow-lg z-40 max-h-56 overflow-y-auto">
+                  {searchMatches.length === 0 ? (
+                    <div className="px-3 py-2 text-xs text-[#6E6B7D]">No matching nodes</div>
+                  ) : (
+                    searchMatches.map((m) => (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => {
+                          focusNodeInViewport(m);
+                          setBoardSearch('');
+                        }}
+                        className="w-full px-3 py-2 text-left text-xs hover:bg-[#F5F3FF] border-b last:border-b-0 border-[#E4E2EC] cursor-pointer"
+                      >
+                        <div className="font-medium text-[#1C1B22] truncate">{m.data.label}</div>
+                        {m.data.description && (
+                          <div className="text-[11px] text-[#6E6B7D] truncate">
+                            {m.data.description}
+                          </div>
+                        )}
+                      </button>
+                    ))
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            {mode === 'board' && (
+              <>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileInspectorOpen(false);
+                    setSideDrawer((d) => (d === 'comments' ? 'none' : 'comments'));
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                    sideDrawer === 'comments'
+                      ? 'bg-[#EDE9FE] border-[#6D4AFF] text-[#4C2CE0]'
+                      : 'bg-white border-[#E4E2EC] text-[#1C1B22] hover:border-[#6D4AFF]'
+                  }`}
+                >
+                  <MessageSquare className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Comments</span>
+                  <span className="font-mono-tabular">({comments.length})</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileInspectorOpen(false);
+                    setSideDrawer((d) => (d === 'history' ? 'none' : 'history'));
+                  }}
+                  className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg border transition-colors cursor-pointer ${
+                    sideDrawer === 'history'
+                      ? 'bg-[#EDE9FE] border-[#6D4AFF] text-[#4C2CE0]'
+                      : 'bg-white border-[#E4E2EC] text-[#1C1B22] hover:border-[#6D4AFF]'
+                  }`}
+                >
+                  <History className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">History</span>
+                </button>
+              </>
+            )}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (presentationSlides.length === 0) {
+                  showToast('Add at least one node to start Presentation Mode.');
+                  return;
+                }
+                setSlideIndex(0);
+                setPresenting(true);
+              }}
+              className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 text-xs font-medium rounded-lg bg-[#1C1B22] hover:bg-[#3F3D4B] text-white transition-colors cursor-pointer"
+              title="Presentation Mode"
+            >
+              <MonitorPlay className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Present</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobileInspectorOpen((v) => !v);
+                setMobilePaletteOpen(false);
+                setSideDrawer('none');
+              }}
+              className={`lg:hidden p-2 rounded-lg border cursor-pointer ${
+                mobileInspectorOpen
+                  ? 'bg-[#EDE9FE] border-[#6D4AFF] text-[#4C2CE0]'
+                  : 'bg-white border-[#E4E2EC] text-[#4A4858]'
+              }`}
+              title="Toggle properties inspector"
+              aria-label="Toggle properties inspector"
+            >
+              <SlidersHorizontal className="w-4 h-4" />
+            </button>
+
+            {mode === 'template' ? (
+              <button
+                type="button"
+                onClick={handleSaveTemplateAction}
+                className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#6D4AFF] hover:bg-[#5B38E5] text-white transition-colors cursor-pointer"
+              >
+                <Save className="w-3.5 h-3.5" />
+                <span className="hidden sm:inline">Save Template</span>
+              </button>
+            ) : (
