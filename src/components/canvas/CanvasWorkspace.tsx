@@ -1374,3 +1374,176 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
                   />
                   <button
                     type="submit"
+                    className="w-full py-1.5 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg cursor-pointer"
+                  >
+                    Post Comment
+                  </button>
+                </form>
+
+                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  {comments.length === 0 ? (
+                    <div className="text-xs text-[#6E6B7D] text-center py-8">
+                      No comments on this board yet.
+                    </div>
+                  ) : (
+                    comments.map((c) => {
+                      const anchoredNode = c.nodeId
+                        ? nodes.find((n) => n.id === c.nodeId)
+                        : null;
+                      return (
+                        <div
+                          key={c.id}
+                          className={`p-3 rounded-lg border text-xs space-y-1.5 ${
+                            c.resolved
+                              ? 'bg-[#FAFAFC] border-[#E4E2EC] opacity-70'
+                              : 'bg-white border-[#E4E2EC]'
+                          }`}
+                        >
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-semibold text-[#1C1B22]">{c.authorName}</span>
+                            <span className="text-[11px] text-[#6E6B7D] font-mono-tabular">
+                              {new Date(c.createdAt).toLocaleTimeString([], {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </span>
+                          </div>
+                          {anchoredNode && (
+                            <button
+                              type="button"
+                              onClick={() => focusNodeInViewport(anchoredNode)}
+                              className="text-[11px] text-[#6D4AFF] hover:underline block truncate cursor-pointer"
+                            >
+                              On: {anchoredNode.data.label}
+                            </button>
+                          )}
+                          <p className="text-[#4A4858] leading-relaxed">{c.text}</p>
+                          <div className="pt-1 flex items-center justify-between text-[11px]">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setComments((prev) =>
+                                  prev.map((item) =>
+                                    item.id === c.id ? { ...item, resolved: !item.resolved } : item
+                                  )
+                                )
+                              }
+                              className="text-[#4A4858] hover:text-[#6D4AFF] cursor-pointer"
+                            >
+                              {c.resolved ? 'Reopen' : 'Mark Resolved'}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setComments((prev) => prev.filter((item) => item.id !== c.id))
+                              }
+                              className="text-[#DC2626] hover:underline cursor-pointer"
+                            >
+                              Delete
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })
+                  )}
+                </div>
+              </div>
+            )}
+
+            {sideDrawer === 'history' && (
+              <div className="flex-1 flex flex-col min-h-0">
+                <form
+                  onSubmit={handleSaveSnapshot}
+                  className="p-4 border-b border-[#E4E2EC] space-y-2.5"
+                >
+                  <input
+                    type="text"
+                    value={newVersionLabel}
+                    onChange={(e) => setNewVersionLabel(e.target.value)}
+                    placeholder="Snapshot name (e.g. Pre-Review v2)"
+                    className="w-full px-3 py-2 text-xs border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                  />
+                  <button
+                    type="submit"
+                    className="w-full py-1.5 text-xs font-medium text-white bg-[#1C1B22] hover:bg-[#6D4AFF] rounded-lg cursor-pointer"
+                  >
+                    Save Version Snapshot
+                  </button>
+                </form>
+
+                <div className="flex-1 overflow-y-auto p-4 space-y-3">
+                  {versions.map((ver) => (
+                    <div
+                      key={ver.id}
+                      className="p-3 rounded-lg border border-[#E4E2EC] bg-[#FAFAFC] space-y-1.5"
+                    >
+                      <div className="text-xs font-semibold text-[#1C1B22]">{ver.label}</div>
+                      <div className="text-[11px] text-[#6E6B7D] font-mono-tabular">
+                        {ver.nodes.length} nodes · {new Date(ver.createdAt).toLocaleString()}
+                      </div>
+                      <div className="pt-1 flex items-center justify-between">
+                        <span className="text-[11px] text-[#6E6B7D]">By {ver.authorName}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleRestoreVersion(ver)}
+                          className="px-2.5 py-1 rounded bg-white border border-[#E4E2EC] hover:border-[#6D4AFF] text-[11px] font-medium text-[#1C1B22] cursor-pointer"
+                        >
+                          Restore
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </aside>
+        )}
+
+        {!presenting && (
+          <div
+            className={`${
+              mobileInspectorOpen
+                ? 'fixed inset-y-14 right-0 z-30 flex shadow-xl'
+                : 'hidden'
+            } lg:static lg:flex lg:shadow-none h-full`}
+          >
+            <CanvasPropertiesPanel
+              selectedNodes={selectedNodes}
+              selectedEdge={selectedEdge}
+              category={category}
+              gridEnabled={gridEnabled}
+              snapToGrid={snapToGrid}
+              gridSize={gridSize}
+              boardTitle={title}
+              boardDescription={description}
+              onUpdateNodeData={handleUpdateNodeData}
+              onBatchUpdateNodes={handleBatchUpdateNodes}
+              onUpdateEdgeData={handleUpdateEdgeData}
+              onAlignNodes={handleAlignNodes}
+              onGroupSelected={handleGroupSelected}
+              onDuplicateSelected={handleDuplicateSelected}
+              onDeleteSelected={handleDeleteSelected}
+              onAddMindMapBranch={handleAddMindMapBranch}
+              onChangeBoardMeta={(patch) => {
+                if (patch.title !== undefined) setTitle(patch.title);
+                if (patch.description !== undefined) setDescription(patch.description);
+                if (patch.category !== undefined) setCategory(patch.category);
+                if (patch.gridEnabled !== undefined) setGridEnabled(patch.gridEnabled);
+                if (patch.snapToGrid !== undefined) setSnapToGrid(patch.snapToGrid);
+                if (patch.gridSize !== undefined) setGridSize(patch.gridSize);
+              }}
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export const CanvasWorkspace: React.FC<CanvasWorkspaceProps> = (props) => {
+  return (
+    <ReactFlowProvider>
+      <CanvasEditorInner {...props} />
+    </ReactFlowProvider>
+  );
+};
