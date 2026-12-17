@@ -215,3 +215,76 @@ export const StudioNodeComponent: React.FC<
             alt={data.attachmentName || data.label}
             className="w-full h-full object-contain max-h-40"
           />
+        </div>
+      )}
+
+      {/* Editable Label */}
+      {editing ? (
+        <textarea
+          ref={inputRef}
+          value={draft}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commitEdit}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' && !e.shiftKey) {
+              e.preventDefault();
+              commitEdit();
+            }
+            if (e.key === 'Escape') {
+              setDraft(data.label);
+              setEditing(false);
+            }
+          }}
+          className="w-full bg-white/95 text-[#1C1B22] text-sm font-semibold rounded px-1.5 py-1 border border-[#6D4AFF] focus:outline-none resize-none"
+          rows={2}
+        />
+      ) : (
+        <div
+          className={`font-display font-semibold leading-snug break-words ${
+            isGroup ? 'text-xs' : fontSizeClass
+          }`}
+        >
+          {data.label}
+        </div>
+      )}
+
+      {data.description && !isGroup && (
+        <div className="mt-1 text-[11px] opacity-75 leading-snug line-clamp-2">
+          {data.description}
+        </div>
+      )}
+
+      {/* Sticky vote button */}
+      {isSticky && typeof data.votes === 'number' && (
+        <div className="mt-2 flex items-center justify-end">
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              window.dispatchEvent(
+                new CustomEvent('ideacanvas:node-vote', { detail: { id } })
+              );
+            }}
+            className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/8 hover:bg-black/15 text-[11px] font-mono-tabular font-medium cursor-pointer"
+            title="Upvote sticky note"
+          >
+            <ThumbsUp className="w-3 h-3" />
+            <span>{data.votes}</span>
+          </button>
+        </div>
+      )}
+
+      {/* Comment & presentation metadata indicators */}
+      {(commentCount > 0 || (isPresentationFocus && data.presentationOrder)) && (
+        <div className="absolute -top-2.5 -right-2 flex items-center gap-1">
+          {commentCount > 0 && (
+            <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#1C1B22] text-white text-[10px] font-mono-tabular shadow-xs">
+              <MessageSquare className="w-2.5 h-2.5" />
+              {commentCount}
+            </span>
+          )}
+        </div>
+      )}
+    </div>
+  );
+};
