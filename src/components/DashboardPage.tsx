@@ -1497,3 +1497,170 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   </div>
                 </div>
                 <div className="flex items-center justify-between pt-2">
+                  <span
+                    className={`text-xs ${
+                      passMsg?.type === 'err' ? 'text-[#DC2626]' : 'text-[#16A34A]'
+                    }`}
+                  >
+                    {passMsg?.text ?? ''}
+                  </span>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-medium text-white bg-[#1C1B22] hover:bg-[#6D4AFF] rounded-lg cursor-pointer"
+                  >
+                    Change Password
+                  </button>
+                </div>
+              </form>
+            </div>
+          )}
+        </main>
+      </div>
+
+      {/* Create Board Modal */}
+      {showCreateModal && (
+        <div className="fixed inset-0 z-50 bg-[#1C1B22]/40 flex items-center justify-center p-4">
+          <div className="w-full max-w-lg bg-white border border-[#E4E2EC] rounded-xl p-6">
+            <h2 className="font-display text-lg font-bold text-[#1C1B22] mb-1">
+              Create New Diagram Board
+            </h2>
+            <p className="text-xs text-[#6E6B7D] mb-5">
+              Choose a diagram module, optional folder, and whether to pre-populate with starter
+              nodes.
+            </p>
+
+            {createError && (
+              <div
+                role="alert"
+                className="mb-4 px-3.5 py-2.5 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]"
+              >
+                {createError}
+              </div>
+            )}
+
+            <form onSubmit={handleCreateNewBoard} noValidate className="space-y-4">
+              <div>
+                <label className="block text-xs font-medium text-[#1C1B22] mb-1">Board Title</label>
+                <input
+                  type="text"
+                  autoFocus
+                  value={newTitle}
+                  onChange={(e) => {
+                    setNewTitle(e.target.value);
+                    setCreateError(null);
+                  }}
+                  placeholder="e.g. Q4 System Architecture"
+                  className="w-full px-3.5 py-2 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-[#1C1B22] mb-1">
+                    Diagram Module
+                  </label>
+                  <select
+                    value={newCategory}
+                    onChange={(e) => setNewCategory(e.target.value as DiagramCategory)}
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                  >
+                    {DIAGRAM_MODULES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-medium text-[#1C1B22] mb-1">Folder</label>
+                  <select
+                    value={newFolderId}
+                    onChange={(e) => setNewFolderId(e.target.value)}
+                    className="w-full px-3 py-2 text-sm bg-white border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                  >
+                    <option value="">Unfiled</option>
+                    {folders.map((f) => (
+                      <option key={f.id} value={f.id}>
+                        {f.name}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <label className="flex items-center gap-2.5 text-xs text-[#4A4858] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={useStarterTemplate}
+                  onChange={(e) => setUseStarterTemplate(e.target.checked)}
+                  className="rounded border-[#D4D0E5] text-[#6D4AFF]"
+                />
+                <span>Start with domain starter nodes (recommended)</span>
+              </label>
+
+              <div className="pt-3 border-t border-[#E4E2EC] flex items-center justify-end gap-3">
+                <button
+                  type="button"
+                  onClick={() => setShowCreateModal(false)}
+                  className="px-4 py-2 text-xs font-medium text-[#4A4858] hover:text-[#1C1B22] cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={creatingBoard}
+                  className="px-4 py-2 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg cursor-pointer disabled:opacity-60"
+                >
+                  {creatingBoard ? 'Creating...' : 'Create & Open Canvas'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* In-App Confirmation Dialog */}
+      {confirmDialog && (
+        <div className="fixed inset-0 z-50 bg-[#1C1B22]/45 flex items-center justify-center p-4">
+          <div className="w-full max-w-md bg-white border border-[#E4E2EC] rounded-xl p-6 space-y-4">
+            <h2 className="font-display text-base font-bold text-[#1C1B22]">
+              {confirmDialog.title}
+            </h2>
+            <p className="text-xs text-[#4A4858] leading-relaxed">{confirmDialog.message}</p>
+            <div className="pt-2 flex items-center justify-end gap-3">
+              <button
+                type="button"
+                disabled={confirmBusy}
+                onClick={() => setConfirmDialog(null)}
+                className="px-4 py-2 text-xs font-medium text-[#4A4858] hover:text-[#1C1B22] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                disabled={confirmBusy}
+                onClick={async () => {
+                  setConfirmBusy(true);
+                  try {
+                    await confirmDialog.onConfirm();
+                    setConfirmDialog(null);
+                  } finally {
+                    setConfirmBusy(false);
+                  }
+                }}
+                className={`px-4 py-2 text-xs font-medium text-white rounded-lg cursor-pointer disabled:opacity-60 ${
+                  confirmDialog.danger
+                    ? 'bg-[#DC2626] hover:bg-[#B91C1C]'
+                    : 'bg-[#6D4AFF] hover:bg-[#5B38E5]'
+                }`}
+              >
+                {confirmBusy ? 'Working...' : confirmDialog.confirmLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
