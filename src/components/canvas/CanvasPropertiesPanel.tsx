@@ -453,3 +453,94 @@ export const CanvasPropertiesPanel: React.FC<CanvasPropertiesPanelProps> = ({
           </label>
           <input
             type="text"
+            value={ed.label ?? ''}
+            onChange={(e) => onUpdateEdgeData(selectedEdge.id, { label: e.target.value })}
+            placeholder="e.g. Yes, Enables, Phase 2"
+            className="w-full px-3 py-1.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#4A4858] mb-1">Routing Path</label>
+          <select
+            value={ed.edgeKind ?? 'bezier'}
+            onChange={(e) =>
+              onUpdateEdgeData(selectedEdge.id, {
+                edgeKind: e.target.value as CanvasEdgeData['edgeKind'],
+              })
+            }
+            className="w-full px-3 py-1.5 text-xs bg-white border border-[#E4E2EC] rounded-lg"
+          >
+            <option value="bezier">Curved Bezier</option>
+            <option value="smoothstep">Rounded Orthogonal</option>
+            <option value="step">Sharp Step</option>
+            <option value="straight">Straight Line</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#4A4858] mb-1">Stroke Color</label>
+          <div className="flex items-center gap-2">
+            {['#6E6B7D', '#6D4AFF', '#1C1B22', '#10B981', '#EF4444'].map((c) => (
+              <button
+                key={c}
+                type="button"
+                onClick={() => onUpdateEdgeData(selectedEdge.id, { strokeColor: c })}
+                className={`w-6 h-6 rounded-full cursor-pointer ${
+                  (ed.strokeColor ?? '#6E6B7D') === c ? 'ring-2 ring-offset-1 ring-[#6D4AFF]' : ''
+                }`}
+                style={{ backgroundColor: c }}
+                aria-label={`Edge color ${c}`}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="space-y-2 pt-1">
+          <label className="flex items-center gap-2 text-xs text-[#1C1B22] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(ed.dashed)}
+              onChange={(e) => onUpdateEdgeData(selectedEdge.id, { dashed: e.target.checked })}
+            />
+            <span>Dashed line</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs text-[#1C1B22] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={ed.arrowEnd !== false}
+              onChange={(e) => onUpdateEdgeData(selectedEdge.id, { arrowEnd: e.target.checked })}
+            />
+            <span>Target directional arrow</span>
+          </label>
+          <label className="flex items-center gap-2 text-xs text-[#1C1B22] cursor-pointer">
+            <input
+              type="checkbox"
+              checked={Boolean(ed.arrowStart)}
+              onChange={(e) => onUpdateEdgeData(selectedEdge.id, { arrowStart: e.target.checked })}
+            />
+            <span>Source directional arrow</span>
+          </label>
+        </div>
+
+        <div className="pt-3 border-t border-[#E4E2EC]">
+          <button
+            type="button"
+            onClick={onDeleteSelected}
+            className="w-full py-2 px-3 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-xs font-medium text-[#DC2626] flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>Remove Connector</span>
+          </button>
+        </div>
+      </aside>
+    );
+  }
+
+  // Board Canvas Settings Inspector (Default when nothing selected)
+  return (
+    <aside className="w-72 shrink-0 bg-white border-l border-[#E4E2EC] p-4 overflow-y-auto space-y-5">
+      <div>
+        <h3 className="font-display text-sm font-semibold text-[#1C1B22]">Board Properties</h3>
+        <p className="text-xs text-[#6E6B7D]">
+          Click any node or connector to edit its style, or double-click a node to rename inline.
