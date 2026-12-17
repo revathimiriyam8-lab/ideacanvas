@@ -664,3 +664,170 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                 onClick={() => {
                   onChangeTab(item.id);
                   if (item.id !== 'all') setSelectedFolderId('all');
+                  setMobileSidebarOpen(false);
+                }}
+                className={`w-full px-3 py-2 rounded-lg flex items-center justify-between text-sm transition-colors cursor-pointer ${
+                  active
+                    ? 'bg-[#EDE9FE] text-[#4C2CE0] font-medium'
+                    : 'text-[#4A4858] hover:bg-[#F5F3FF] hover:text-[#1C1B22]'
+                }`}
+              >
+                <span className="flex items-center gap-2.5 truncate">
+                  <Icon className="w-4 h-4 shrink-0" />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {item.count !== null && (
+                  <span className="font-mono-tabular text-xs opacity-75">{item.count}</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Folders Section */}
+        <div className="px-4 pt-4 pb-2 border-t border-[#E4E2EC] mt-2">
+          <div className="flex items-center justify-between mb-2">
+            <span className="text-xs font-semibold text-[#6E6B7D]">Folders</span>
+            <button
+              type="button"
+              onClick={() => {
+                setFolderError(null);
+                setShowFolderPrompt((v) => !v);
+              }}
+              className="p-1 rounded hover:bg-[#F5F3FF] text-[#6E6B7D] hover:text-[#6D4AFF] cursor-pointer"
+              title="Create folder"
+            >
+              <FolderPlus className="w-4 h-4" />
+            </button>
+          </div>
+
+          {showFolderPrompt && (
+            <form
+              onSubmit={handleCreateFolderSubmit}
+              className="mb-3 p-2.5 rounded-lg bg-[#FAFAFC] border border-[#E4E2EC] space-y-2"
+            >
+              <input
+                type="text"
+                value={folderName}
+                onChange={(e) => {
+                  setFolderName(e.target.value);
+                  setFolderError(null);
+                }}
+                placeholder="Folder name"
+                className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#E4E2EC] rounded focus:outline-none focus:border-[#6D4AFF]"
+              />
+              {folderError && <div className="text-[11px] text-[#DC2626]">{folderError}</div>}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-1.5">
+                  {['#6D4AFF', '#1C1B22', '#10B981', '#D97706'].map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      onClick={() => setFolderColor(c)}
+                      className={`w-4 h-4 rounded-full cursor-pointer ${
+                        folderColor === c ? 'ring-2 ring-offset-1 ring-[#6D4AFF]' : ''
+                      }`}
+                      style={{ backgroundColor: c }}
+                      aria-label={`Folder color ${c}`}
+                    />
+                  ))}
+                </div>
+                <button
+                  type="submit"
+                  className="px-2.5 py-1 text-xs font-medium bg-[#6D4AFF] text-white rounded cursor-pointer"
+                >
+                  Add
+                </button>
+              </div>
+            </form>
+          )}
+
+          <div className="space-y-1">
+            <button
+              type="button"
+              onClick={() => {
+                onChangeTab('all');
+                setSelectedFolderId('all');
+                setMobileSidebarOpen(false);
+              }}
+              className={`w-full px-2.5 py-1.5 rounded-md flex items-center justify-between text-xs cursor-pointer ${
+                selectedFolderId === 'all' && activeTab === 'all'
+                  ? 'bg-[#F5F3FF] text-[#1C1B22] font-medium'
+                  : 'text-[#4A4858] hover:bg-[#FAFAFC]'
+              }`}
+            >
+              <span>All Folders</span>
+              <span className="font-mono-tabular text-[#6E6B7D]">{activeBoards.length}</span>
+            </button>
+            {folders.map((folder) => {
+              const count = activeBoards.filter((b) => b.folderId === folder.id).length;
+              const active = selectedFolderId === folder.id && activeTab === 'all';
+              return (
+                <div
+                  key={folder.id}
+                  className={`group flex items-center justify-between rounded-md px-2.5 py-1.5 text-xs ${
+                    active ? 'bg-[#F5F3FF] text-[#1C1B22] font-medium' : 'text-[#4A4858] hover:bg-[#FAFAFC]'
+                  }`}
+                >
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onChangeTab('all');
+                      setSelectedFolderId(folder.id);
+                      setMobileSidebarOpen(false);
+                    }}
+                    className="flex items-center gap-2 truncate flex-1 text-left cursor-pointer"
+                  >
+                    <FolderIcon className="w-3.5 h-3.5 shrink-0" style={{ color: folder.color }} />
+                    <span className="truncate">{folder.name}</span>
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <span className="font-mono-tabular text-[#6E6B7D]">{count}</span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfirmDialog({
+                          title: 'Delete Folder?',
+                          message: `Delete folder "${folder.name}"? Boards inside will remain safe under Unfiled.`,
+                          confirmLabel: 'Delete Folder',
+                          danger: true,
+                          onConfirm: async () => {
+                            if (selectedFolderId === folder.id) setSelectedFolderId('all');
+                            await onDeleteFolder(folder.id);
+                          },
+                        });
+                      }}
+                      className="md:opacity-0 md:group-hover:opacity-100 text-[#6E6B7D] hover:text-[#DC2626] cursor-pointer"
+                      title="Delete folder"
+                    >
+                      <Trash2 className="w-3 h-3" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      {/* User Profile Footer */}
+      <div className="p-4 border-t border-[#E4E2EC] flex items-center justify-between gap-2">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div
+            className="w-8 h-8 rounded-lg flex items-center justify-center text-xs font-bold text-white shrink-0"
+            style={{ backgroundColor: user.avatarColor }}
+          >
+            {user.name
+              .split(' ')
+              .map((p) => p[0])
+              .join('')
+              .slice(0, 2)
+              .toUpperCase()}
+          </div>
+          <div className="min-w-0">
+            <div className="text-xs font-semibold text-[#1C1B22] truncate">{user.name}</div>
+            <div className="text-[11px] text-[#6E6B7D] truncate">{user.role}</div>
+          </div>
+        </div>
+        <button
+          type="button"
