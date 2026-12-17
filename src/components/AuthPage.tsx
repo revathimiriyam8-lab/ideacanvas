@@ -162,3 +162,85 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                 onClick={() => {
                   setMode('login');
                   setError(null);
+                }}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                  mode === 'login'
+                    ? 'bg-white text-[#1C1B22] shadow-xs'
+                    : 'text-[#4A4858] hover:text-[#1C1B22]'
+                }`}
+              >
+                Sign In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('register');
+                  setError(null);
+                }}
+                className={`px-4 py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
+                  mode === 'register'
+                    ? 'bg-white text-[#1C1B22] shadow-xs'
+                    : 'text-[#4A4858] hover:text-[#1C1B22]'
+                }`}
+              >
+                Create Account
+              </button>
+            </div>
+
+            {notice && !error && (
+              <div
+                role="status"
+                className="mb-4 px-4 py-3 rounded-lg bg-[#F5F3FF] border border-[#DDD6FE] text-xs text-[#3B28A8] flex items-start gap-2.5"
+              >
+                <Info className="w-4 h-4 shrink-0 mt-0.5 text-[#6D4AFF]" />
+                <span>{notice}</span>
+              </div>
+            )}
+
+            {error && (
+              <div
+                role="alert"
+                className="mb-4 px-4 py-3 rounded-lg bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#991B1B]"
+              >
+                {error}
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="space-y-4">
+              {mode === 'register' && (
+                <div>
+                  <label
+                    htmlFor="auth-name"
+                    className="block text-xs font-medium text-[#1C1B22] mb-1.5"
+                  >
+                    Full Name
+                  </label>
+                  <input
+                    id="auth-name"
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Alex Rivera"
+                    className="w-full px-3.5 py-2.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                  />
+                </div>
+              )}
+
+              <div>
+                <label
+                  htmlFor="auth-email"
+                  className="block text-xs font-medium text-[#1C1B22] mb-1.5"
+                >
+                  Email Address
+                </label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="name@studio.local"
+                  className="w-full px-3.5 py-2.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                />
+              </div>
