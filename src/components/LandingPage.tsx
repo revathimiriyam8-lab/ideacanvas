@@ -414,3 +414,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 <div className="flex items-center gap-1 p-1 bg-[#EDE9FE]/70 rounded-lg">
                   {(
                     [
+                      { id: 'mind-map', label: 'Mind Map' },
+                      { id: 'flowchart', label: 'Flowchart' },
+                      { id: 'swot', label: 'SWOT Matrix' },
+                    ] as const
+                  ).map((mode) => (
+                    <button
+                      key={mode.id}
+                      type="button"
+                      onClick={() => {
+                        setDemoMode(mode.id);
+                        setSelectedDemoNode(
+                          mode.id === 'mind-map'
+                            ? 'Product Concept'
+                            : mode.id === 'flowchart'
+                              ? 'Validate Input'
+                              : 'Strengths Quadrant'
+                        );
+                      }}
+                      className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        demoMode === mode.id
+                          ? 'bg-white text-[#1C1B22] shadow-xs'
+                          : 'text-[#4A4858] hover:text-[#1C1B22]'
+                      }`}
+                    >
+                      {mode.label}
+                    </button>
+                  ))}
+                </div>
+                <span className="text-xs text-[#6E6B7D] font-mono-tabular">
+                  Selected: {selectedDemoNode}
+                </span>
+              </div>
+
+              <div
+                className="relative flex-1 min-h-[340px] p-4 flex items-center justify-center"
+                style={{
+                  backgroundImage: 'radial-gradient(#D4D0E5 1px, transparent 1px)',
+                  backgroundSize: '20px 20px',
+                }}
+              >
+                {demoMode === 'mind-map' && (
+                  <svg viewBox="0 0 600 320" className="w-full max-w-[580px] h-auto">
+                    <defs>
+                      <marker
+                        id="hero-arrow"
+                        viewBox="0 0 10 10"
+                        refX="8"
+                        refY="5"
+                        markerWidth="5"
+                        markerHeight="5"
+                        orient="auto"
+                      >
+                        <path d="M0 1 L10 5 L0 9 z" fill="#6D4AFF" />
+                      </marker>
+                    </defs>
+                    {[
+                      { d: 'M300 160 C235 160, 210 75, 165 75', idx: 0 },
+                      { d: 'M300 160 C235 160, 210 245, 165 245', idx: 1 },
+                      { d: 'M300 160 C365 160, 390 75, 435 75', idx: 2 },
+                      { d: 'M300 160 C365 160, 390 245, 435 245', idx: 3 },
+                    ].map((path) => {
+                      const active = activePulseStep === path.idx;
+                      return (
+                        <g key={path.idx}>
+                          <path
+                            d={path.d}
+                            fill="none"
+                            stroke={active ? '#6D4AFF' : '#C4B5FD'}
+                            strokeWidth={active ? 2.5 : 1.75}
+                            strokeDasharray={active ? '6 4' : undefined}
+                            markerEnd="url(#hero-arrow)"
+                            className="transition-all duration-300"
+                          />
+                        </g>
+                      );
+                    })}
+
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => setSelectedDemoNode('Product Concept')}
+                    >
+                      <rect
+                        x="220"
+                        y="132"
+                        width="160"
+                        height="56"
+                        rx="28"
+                        fill="#6D4AFF"
+                        stroke="#5B38E5"
+                        strokeWidth="2"
+                      />
+                      <text
+                        x="300"
+                        y="165"
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        fontSize="13"
+                        fontWeight="600"
+                      >
+                        Product Concept
+                      </text>
+                    </g>
+
+                    {[
