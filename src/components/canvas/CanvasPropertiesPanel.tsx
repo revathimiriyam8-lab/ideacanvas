@@ -180,3 +180,94 @@ export const CanvasPropertiesPanel: React.FC<CanvasPropertiesPanelProps> = ({
             <span>Delete Selection</span>
           </button>
         </div>
+      </aside>
+    );
+  }
+
+  // Single node inspector
+  if (selectedNodes.length === 1) {
+    const node = selectedNodes[0];
+    const d = node.data;
+    return (
+      <aside className="w-72 shrink-0 bg-white border-l border-[#E4E2EC] p-4 overflow-y-auto space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-sm font-semibold text-[#1C1B22]">Node Properties</h3>
+          <span className="text-[11px] font-mono-tabular text-[#6E6B7D] capitalize">
+            {d.nodeKind}
+          </span>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#4A4858] mb-1">Label</label>
+          <input
+            type="text"
+            value={d.label}
+            onChange={(e) => onUpdateNodeData(node.id, { label: e.target.value })}
+            className="w-full px-3 py-1.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+          />
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#4A4858] mb-1">
+            Notes / Description
+          </label>
+          <textarea
+            rows={2}
+            value={d.description ?? ''}
+            onChange={(e) => onUpdateNodeData(node.id, { description: e.target.value })}
+            placeholder="Optional supporting detail"
+            className="w-full px-3 py-1.5 text-xs border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF] resize-none"
+          />
+        </div>
+
+        {d.nodeKind === 'org-member' && (
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-medium text-[#4A4858] mb-1">Role</label>
+              <input
+                type="text"
+                value={d.roleTitle ?? ''}
+                onChange={(e) => onUpdateNodeData(node.id, { roleTitle: e.target.value })}
+                className="w-full px-2.5 py-1.5 text-xs border border-[#E4E2EC] rounded-md"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-medium text-[#4A4858] mb-1">
+                Department
+              </label>
+              <input
+                type="text"
+                value={d.department ?? ''}
+                onChange={(e) => onUpdateNodeData(node.id, { department: e.target.value })}
+                className="w-full px-2.5 py-1.5 text-xs border border-[#E4E2EC] rounded-md"
+              />
+            </div>
+          </div>
+        )}
+
+        {(d.nodeKind === 'timeline-milestone' || d.nodeKind === 'journey-stage') && (
+          <div className="grid grid-cols-2 gap-2">
+            <div>
+              <label className="block text-[11px] font-medium text-[#4A4858] mb-1">
+                Phase / Date
+              </label>
+              <input
+                type="text"
+                value={d.phase ?? ''}
+                onChange={(e) => onUpdateNodeData(node.id, { phase: e.target.value })}
+                className="w-full px-2.5 py-1.5 text-xs border border-[#E4E2EC] rounded-md"
+              />
+            </div>
+            {d.nodeKind === 'journey-stage' && (
+              <div>
+                <label className="block text-[11px] font-medium text-[#4A4858] mb-1">
+                  Sentiment
+                </label>
+                <select
+                  value={d.sentiment ?? 'neutral'}
+                  onChange={(e) =>
+                    onUpdateNodeData(node.id, {
+                      sentiment: e.target.value as 'positive' | 'neutral' | 'friction',
+                    })
+                  }
+                  className="w-full px-2 py-1.5 text-xs border border-[#E4E2EC] rounded-md bg-white"
