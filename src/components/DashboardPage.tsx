@@ -331,3 +331,169 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
             isDeleted: false,
             deletedAt: null,
             nodes: [],
+            edges: [],
+            viewport: { x: 80, y: 80, zoom: 1 },
+            gridEnabled: true,
+            snapToGrid: true,
+            gridSize: 16,
+            comments: [],
+            versions: [
+              {
+                id: `ver_${crypto.randomUUID().slice(0, 8)}`,
+                label: 'Blank Canvas Created',
+                createdAt: Date.now(),
+                authorName: user.name,
+                nodes: [],
+                edges: [],
+              },
+            ],
+            createdAt: Date.now(),
+            updatedAt: Date.now(),
+          };
+
+      await onCreateBoard(created);
+      setShowCreateModal(false);
+      setNewTitle('');
+      onOpenBoard(created.id);
+    } catch (err) {
+      setCreateError(err instanceof Error ? err.message : 'Unable to create board.');
+    } finally {
+      setCreatingBoard(false);
+    }
+  };
+
+  const handleUseTemplate = async (template: DiagramTemplate) => {
+    const board = createBoardFromTemplate(user.id, template, {
+      title: `${template.title}`,
+      folderId: selectedFolderId !== 'all' ? selectedFolderId : null,
+    });
+    await onCreateBoard(board);
+    onOpenBoard(board.id);
+  };
+
+  const handleDuplicateBoard = async (board: Board) => {
+    const now = Date.now();
+    const copy: Board = {
+      ...board,
+      id: `brd_${crypto.randomUUID().slice(0, 10)}`,
+      title: `${board.title} (Copy)`,
+      isFavorite: false,
+      nodes: cloneNodes(board.nodes),
+      edges: cloneEdges(board.edges),
+      comments: [],
+      versions: [
+        {
+          id: `ver_${crypto.randomUUID().slice(0, 8)}`,
+          label: `Duplicated from "${board.title}"`,
+          createdAt: now,
+          authorName: user.name,
+          nodes: cloneNodes(board.nodes),
+          edges: cloneEdges(board.edges),
+        },
+      ],
+      createdAt: now,
+      updatedAt: now,
+    };
+    await onCreateBoard(copy);
+    showBanner('ok', `Duplicated "${board.title}".`);
+  };
+
+  const handleToggleFavorite = async (board: Board) => {
+    await onUpdateBoard({ ...board, isFavorite: !board.isFavorite });
+  };
+
+  const handleMoveToTrash = async (board: Board) => {
+    await onUpdateBoard({
+      ...board,
+      isDeleted: true,
+      deletedAt: Date.now(),
+      updatedAt: Date.now(),
+    });
+    showBanner('ok', `Moved "${board.title}" to Recently Deleted.`);
+  };
+
+  const handleRestoreBoard = async (board: Board) => {
+    await onUpdateBoard({
+      ...board,
+      isDeleted: false,
+      deletedAt: null,
+      updatedAt: Date.now(),
+    });
+    showBanner('ok', `Restored "${board.title}" to All Boards.`);
+  };
+
+  const handleChangeFolder = async (board: Board, folderId: string) => {
+    await onUpdateBoard({
+      ...board,
+      folderId: folderId || null,
+      updatedAt: Date.now(),
+    });
+  };
+
+  const handleCreateFolderSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setFolderError(null);
+    const trimmed = folderName.trim();
+    if (trimmed.length < 2) {
+      setFolderError('Folder name must be at least 2 characters.');
+      return;
+    }
+    if (folders.some((f) => f.name.toLowerCase() === trimmed.toLowerCase())) {
+      setFolderError('A folder with this name already exists.');
+      return;
+    }
+    await onCreateFolder({
+      id: `fld_${crypto.randomUUID().slice(0, 8)}`,
+      userId: user.id,
+      name: trimmed,
+      color: folderColor,
+      createdAt: Date.now(),
+    });
+    setFolderName('');
+    setShowFolderPrompt(false);
+  };
+
+  const handleImportFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    try {
+      const text = await file.text();
+      if (text.includes('"ideacanvas.workspace-backup.v1"')) {
+        const backup = parseWorkspaceBackup(text, user.id);
+        setConfirmDialog({
+          title: 'Restore Workspace Backup?',
+          message: `This file contains ${backup.boards.length} board(s), ${backup.folders.length} folder(s), and ${backup.customTemplates.length} custom template(s). They will be added to your current local workspace.`,
+          confirmLabel: 'Restore Backup',
+          onConfirm: async () => {
+            await onRestoreWorkspaceBackup(backup);
+            showBanner(
+              'ok',
+              `Restored ${backup.boards.length} board(s) and ${backup.folders.length} folder(s) from backup.`
+            );
+          },
+        });
+      } else {
+        const imported = parseImportedBoardJson(text, user.id);
+        await onCreateBoard(imported);
+        showBanner('ok', `Imported "${imported.title}" (${imported.nodes.length} nodes).`);
+      }
+    } catch (err) {
+      showBanner('err', err instanceof Error ? err.message : 'Unable to import JSON file.');
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleBackupFileSelected = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setBackupMsg(null);
+    try {
+      const text = await file.text();
+      const backup = parseWorkspaceBackup(text, user.id);
+      setConfirmDialog({
+        title: 'Restore Workspace Backup?',
+        message: `Restore ${backup.boards.length} board(s), ${backup.folders.length} folder(s), and ${backup.customTemplates.length} custom template(s) into "${user.name}"'s local workspace? Existing boards will remain untouched.`,
+        confirmLabel: 'Restore Workspace',
+        onConfirm: async () => {
+          await onRestoreWorkspaceBackup(backup);
