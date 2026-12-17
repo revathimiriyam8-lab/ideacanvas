@@ -248,3 +248,86 @@ export default function App() {
       }
     };
 
+    const intervalId = window.setInterval(checkSessionValidity, 10000);
+    const onFocus = () => checkSessionValidity();
+    const onStorage = (ev: StorageEvent) => {
+      if (ev.key === SESSION_KEY) {
+        checkSessionValidity();
+      }
+    };
+
+    window.addEventListener('focus', onFocus);
+    window.addEventListener('storage', onStorage);
+    return () => {
+      window.clearInterval(intervalId);
+      window.removeEventListener('focus', onFocus);
+      window.removeEventListener('storage', onStorage);
+    };
+  }, [session, user, route, expireAndRedirectToLogin]);
+
+  const handleAuthenticated = useCallback(
+    async (authedUser: UserProfile, authedSession: AuthSession) => {
+      setAuthNotice(null);
+      setUser(authedUser);
+      setSession(authedSession);
+      await loadWorkspaceData(authedUser);
+
+      if (pendingTemplateId) {
+        const tpl =
+          BUILT_IN_TEMPLATES.find((t) => t.id === pendingTemplateId) ?? BUILT_IN_TEMPLATES[0];
+        const newBoard = createBoardFromTemplate(authedUser.id, tpl);
+        await storage.saveBoard(newBoard);
+        setBoards((prev) => [newBoard, ...prev]);
+        setPendingTemplateId(null);
+        setPendingRedirectRoute(null);
+        navigate({ view: 'canvas', boardId: newBoard.id });
+      } else if (pendingRedirectRoute && isProtectedView(pendingRedirectRoute)) {
+        const target = pendingRedirectRoute;
+        setPendingRedirectRoute(null);
+        navigate(target);
+      } else {
+        navigate({ view: 'dashboard', tab: 'all' });
+      }
+    },
+    [loadWorkspaceData, pendingTemplateId, pendingRedirectRoute, navigate]
+  );
+
+  const handleQuickDemoLogin = async () => {
+    const res = await loginAsDemoUser();
+    await handleAuthenticated(res.user, res.session);
+  };
+
+  const handleSelectTemplateIntent = async (templateId: string) => {
+    if (user && session && !isSessionExpired(session)) {
+      const tpl =
+        [...customTemplates, ...BUILT_IN_TEMPLATES].find((t) => t.id === templateId) ??
+        BUILT_IN_TEMPLATES[0];
+      const newBoard = createBoardFromTemplate(user.id, tpl);
+      await storage.saveBoard(newBoard);
+      setBoards((prev) => [newBoard, ...prev]);
+      navigate({ view: 'canvas', boardId: newBoard.id });
+    } else {
+      setPendingTemplateId(templateId);
+      setAuthNotice('Sign in or use the Demo Account to open this template in the studio.');
+      navigate({ view: 'login' });
+    }
+  };
+
+  const handleLogout = () => {
+    clearSession();
+    setSession(null);
+    setUser(null);
+    setBoards([]);
+    setFolders([]);
+    setCustomTemplates([]);
+    setPendingRedirectRoute(null);
+    setAuthNotice(null);
+    navigate({ view: 'landing' });
+  };
+
+  const handleRenewSession = () => {
+    if (!session) return;
+    const renewed = renewSession(session);
+    setSession(renewed);
+  };
+
