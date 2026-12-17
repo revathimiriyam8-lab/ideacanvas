@@ -1030,3 +1030,175 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
                 <span className="hidden sm:inline">Save Template</span>
               </button>
             ) : (
+              <div ref={exportMenuRef} className="relative">
+                <button
+                  type="button"
+                  onClick={() => setShowExportMenu((v) => !v)}
+                  className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-1.5 text-xs font-medium rounded-lg bg-[#6D4AFF] hover:bg-[#5B38E5] text-white transition-colors cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  <span className="hidden sm:inline">Export</span>
+                </button>
+                {showExportMenu && (
+                  <div className="absolute right-0 top-full mt-1.5 w-52 bg-white border border-[#E4E2EC] rounded-xl shadow-lg py-1.5 z-50">
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        setShowExportMenu(false);
+                        await exportBoardToPng(currentBoardForExport, canvasWrapperRef.current);
+                        showToast('Exported PNG image.');
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+                    >
+                      Export as PNG Image
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportBoardToSvg(currentBoardForExport);
+                        showToast('Exported vector SVG.');
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+                    >
+                      Export as Vector SVG
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        exportBoardToJson(currentBoardForExport);
+                        showToast('Exported IdeaCanvas JSON.');
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+                    >
+                      Export as JSON Bundle
+                    </button>
+                    <div className="my-1 border-t border-[#E4E2EC]" />
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowExportMenu(false);
+                        void handleSaveTemplateAction();
+                      }}
+                      className="w-full px-4 py-2 text-left text-xs font-medium text-[#6D4AFF] hover:bg-[#F5F3FF] flex items-center gap-2 cursor-pointer"
+                    >
+                      <BookmarkPlus className="w-3.5 h-3.5" />
+                      <span>Save as Custom Template</span>
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        </header>
+      )}
+
+      {/* Workspace Body */}
+      <div className="flex-1 flex min-h-0 relative">
+        {!presenting && (
+          <aside
+            className={`${
+              mobilePaletteOpen
+                ? 'fixed inset-y-14 left-0 z-30 flex shadow-xl'
+                : 'hidden'
+            } lg:static lg:flex lg:shadow-none w-56 shrink-0 bg-white border-r border-[#E4E2EC] p-3 overflow-y-auto flex-col space-y-5`}
+          >
+            <div>
+              <div className="flex items-center justify-between mb-2">
+                <span className="text-[11px] font-semibold text-[#6E6B7D]">Active Module</span>
+                <button
+                  type="button"
+                  onClick={() => setMobilePaletteOpen(false)}
+                  className="lg:hidden p-1 rounded text-[#6E6B7D] hover:bg-[#F5F3FF] cursor-pointer"
+                  aria-label="Close palette"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+              <select
+                value={category}
+                onChange={(e) => setCategory(e.target.value as DiagramCategory)}
+                className="w-full px-2.5 py-1.5 text-xs font-medium bg-[#FAFAFC] border border-[#E4E2EC] rounded-lg text-[#1C1B22]"
+                aria-label="Diagram module switcher"
+              >
+                {DIAGRAM_MODULES.map((m) => (
+                  <option key={m.id} value={m.id}>
+                    {m.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div>
+              <div className="text-[11px] font-semibold text-[#6E6B7D] mb-2">
+                {moduleSpec.shortName} Nodes (Drag or Click)
+              </div>
+              <div className="space-y-2">
+                {moduleSpec.palettePresets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    draggable
+                    onDragStart={(e) => {
+                      e.dataTransfer.setData(
+                        'application/ideacanvas-preset',
+                        JSON.stringify(preset)
+                      );
+                      e.dataTransfer.effectAllowed = 'move';
+                    }}
+                    onClick={() => {
+                      addNodeAtPosition(preset);
+                      setMobilePaletteOpen(false);
+                    }}
+                    className="w-full px-3 py-2 rounded-lg border border-[#E4E2EC] hover:border-[#6D4AFF] bg-[#FAFAFC] hover:bg-[#F5F3FF] text-left flex items-center justify-between gap-2 transition-colors cursor-grab active:cursor-grabbing"
+                  >
+                    <span className="text-xs font-medium text-[#1C1B22] truncate">
+                      {preset.label}
+                    </span>
+                    <Plus className="w-3.5 h-3.5 text-[#6D4AFF] shrink-0" />
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[#E4E2EC]">
+              <div className="text-[11px] font-semibold text-[#6E6B7D] mb-2">
+                Universal Blocks
+              </div>
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    addNodeAtPosition({
+                      nodeKind: 'sticky',
+                      bgColor: '#FEF9C3',
+                      borderColor: '#EAB308',
+                      textColor: '#1C1B22',
+                      shape: 'sticky',
+                      defaultLabel: 'Sticky Note Idea',
+                    });
+                    setMobilePaletteOpen(false);
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E4E2EC] hover:border-[#6D4AFF] text-xs font-medium text-[#1C1B22] flex items-center gap-2 cursor-pointer"
+                >
+                  <StickyNote className="w-3.5 h-3.5 text-[#D97706]" />
+                  <span>Sticky Note</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    addNodeAtPosition({
+                      nodeKind: 'group',
+                      bgColor: '#F5F3FF',
+                      borderColor: '#C4B5FD',
+                      textColor: '#1C1B22',
+                      shape: 'rectangle',
+                      defaultLabel: 'Group Container',
+                    });
+                    setMobilePaletteOpen(false);
+                  }}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E4E2EC] hover:border-[#6D4AFF] text-xs font-medium text-[#1C1B22] flex items-center gap-2 cursor-pointer"
+                >
+                  <Square className="w-3.5 h-3.5 text-[#6D4AFF]" />
