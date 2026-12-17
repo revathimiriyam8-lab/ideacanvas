@@ -362,3 +362,94 @@ export const CanvasPropertiesPanel: React.FC<CanvasPropertiesPanelProps> = ({
                 onUpdateNodeData(node.id, {
                   borderStyle: e.target.value as CanvasNodeData['borderStyle'],
                 })
+              }
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#E4E2EC] rounded-md"
+            >
+              <option value="solid">Solid</option>
+              <option value="dashed">Dashed</option>
+              <option value="dotted">Dotted</option>
+            </select>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="block text-xs font-medium text-[#4A4858] mb-1">Font Size</label>
+            <select
+              value={d.fontSize ?? 'md'}
+              onChange={(e) =>
+                onUpdateNodeData(node.id, { fontSize: e.target.value as 'sm' | 'md' | 'lg' })
+              }
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#E4E2EC] rounded-md"
+            >
+              <option value="sm">Small</option>
+              <option value="md">Medium</option>
+              <option value="lg">Large</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#4A4858] mb-1">Slide Order</label>
+            <input
+              type="number"
+              min={0}
+              value={d.presentationOrder ?? ''}
+              placeholder="Auto"
+              onChange={(e) =>
+                onUpdateNodeData(node.id, {
+                  presentationOrder: e.target.value ? Number(e.target.value) : undefined,
+                })
+              }
+              className="w-full px-2.5 py-1.5 text-xs border border-[#E4E2EC] rounded-md font-mono-tabular"
+            />
+          </div>
+        </div>
+
+        <div className="pt-3 border-t border-[#E4E2EC] space-y-2">
+          <button
+            type="button"
+            onClick={() => onAddMindMapBranch(node)}
+            className="w-full py-2 px-3 rounded-lg bg-[#F5F3FF] hover:bg-[#EDE9FE] text-xs font-medium text-[#4C2CE0] flex items-center justify-center gap-2 cursor-pointer"
+          >
+            <GitFork className="w-3.5 h-3.5" />
+            <span>Add Connected Branch</span>
+          </button>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              type="button"
+              onClick={onDuplicateSelected}
+              className="py-2 px-2 rounded-lg border border-[#E4E2EC] hover:border-[#6D4AFF] text-xs font-medium text-[#1C1B22] flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Copy className="w-3.5 h-3.5" />
+              <span>Duplicate</span>
+            </button>
+            <button
+              type="button"
+              onClick={onDeleteSelected}
+              className="py-2 px-2 rounded-lg bg-[#FEF2F2] hover:bg-[#FEE2E2] text-xs font-medium text-[#DC2626] flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" />
+              <span>Delete</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    );
+  }
+
+  // Edge inspector
+  if (selectedEdge) {
+    const ed = selectedEdge.data ?? {};
+    return (
+      <aside className="w-72 shrink-0 bg-white border-l border-[#E4E2EC] p-4 overflow-y-auto space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="font-display text-sm font-semibold text-[#1C1B22]">
+            Connector Properties
+          </h3>
+        </div>
+
+        <div>
+          <label className="block text-xs font-medium text-[#4A4858] mb-1">
+            Connector Label
+          </label>
+          <input
+            type="text"
