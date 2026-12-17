@@ -415,3 +415,86 @@ export default function App() {
     );
   }
 
+  const isAuthed = Boolean(user && session && !isSessionExpired(session));
+  const isProtectedRoute = isProtectedView(route);
+
+  if (isProtectedRoute && !isAuthed) {
+    return (
+      <AuthPage
+        initialMode="login"
+        notice={authNotice ?? 'Please sign in to access your IdeaCanvas workspace.'}
+        onBackToLanding={() => {
+          setAuthNotice(null);
+          navigate({ view: 'landing' });
+        }}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
+  if (route.view === 'landing') {
+    return (
+      <LandingPage
+        isAuthenticated={isAuthed}
+        onOpenDashboard={() => navigate({ view: 'dashboard', tab: 'all' })}
+        onNavigateLogin={() => {
+          setAuthNotice(null);
+          navigate({ view: 'login' });
+        }}
+        onNavigateRegister={() => {
+          setAuthNotice(null);
+          navigate({ view: 'register' });
+        }}
+        onQuickDemoLogin={handleQuickDemoLogin}
+        onSelectTemplateIntent={handleSelectTemplateIntent}
+      />
+    );
+  }
+
+  if (route.view === 'login' || route.view === 'register') {
+    if (isAuthed) {
+      return (
+        <DashboardPage
+          user={user!}
+          session={session!}
+          boards={boards}
+          folders={folders}
+          customTemplates={customTemplates}
+          activeTab="all"
+          onChangeTab={(tab) => navigate({ view: 'dashboard', tab })}
+          onOpenBoard={(boardId) => navigate({ view: 'canvas', boardId })}
+          onCreateBoard={handleCreateBoard}
+          onUpdateBoard={handleUpdateBoard}
+          onPermanentDeleteBoard={handlePermanentDeleteBoard}
+          onEmptyTrash={handleEmptyTrash}
+          onCreateFolder={handleCreateFolder}
+          onDeleteFolder={handleDeleteFolder}
+          onOpenTemplateEditor={async (tpl) => {
+            if (!customTemplates.some((t) => t.id === tpl.id) && tpl.isCustom) {
+              await handleSaveCustomTemplate(tpl);
+            }
+            navigate({ view: 'template-editor', templateId: tpl.id });
+          }}
+          onDeleteCustomTemplate={handleDeleteCustomTemplate}
+          onRestoreWorkspaceBackup={handleRestoreWorkspaceBackup}
+          onRenewSession={handleRenewSession}
+          onUserUpdated={(updatedUser) => setUser(updatedUser)}
+          onLogout={handleLogout}
+          onGoLanding={() => navigate({ view: 'landing' })}
+        />
+      );
+    }
+
+    return (
+      <AuthPage
+        initialMode={route.view}
+        notice={authNotice}
+        onBackToLanding={() => {
+          setAuthNotice(null);
+          navigate({ view: 'landing' });
+        }}
+        onAuthenticated={handleAuthenticated}
+      />
+    );
+  }
+
