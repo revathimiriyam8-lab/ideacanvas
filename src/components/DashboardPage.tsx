@@ -497,3 +497,170 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         confirmLabel: 'Restore Workspace',
         onConfirm: async () => {
           await onRestoreWorkspaceBackup(backup);
+          setBackupMsg({
+            type: 'ok',
+            text: `Restored ${backup.boards.length} board(s), ${backup.folders.length} folder(s), and ${backup.customTemplates.length} template(s).`,
+          });
+        },
+      });
+    } catch (err) {
+      setBackupMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Invalid workspace backup file.',
+      });
+    } finally {
+      e.target.value = '';
+    }
+  };
+
+  const handleSaveProfile = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setProfileMsg(null);
+    const trimmedName = profileName.trim();
+    if (trimmedName.length < 2) {
+      setProfileMsg({ type: 'err', text: 'Display name must be at least 2 characters.' });
+      return;
+    }
+    try {
+      const updated = await updateLocalProfile(user.id, {
+        name: trimmedName,
+        role: profileRole.trim() || 'Visual Thinker',
+        organization: profileOrg.trim() || 'Independent Studio',
+      });
+      onUserUpdated(updated);
+      setProfileMsg({ type: 'ok', text: 'Profile details updated locally.' });
+      window.setTimeout(() => setProfileMsg(null), 3500);
+    } catch (err) {
+      setProfileMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to save profile changes.',
+      });
+    }
+  };
+
+  const handleChangePassword = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setPassMsg(null);
+    if (!currPass) {
+      setPassMsg({ type: 'err', text: 'Please enter your current password.' });
+      return;
+    }
+    if (nextPass.length < 6) {
+      setPassMsg({ type: 'err', text: 'New password must be at least 6 characters.' });
+      return;
+    }
+    if (currPass === nextPass) {
+      setPassMsg({ type: 'err', text: 'New password must differ from your current password.' });
+      return;
+    }
+    try {
+      await updateLocalPassword(user.id, currPass, nextPass);
+      setCurrPass('');
+      setNextPass('');
+      setPassMsg({ type: 'ok', text: 'Local password updated.' });
+    } catch (err) {
+      setPassMsg({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Unable to update password.',
+      });
+    }
+  };
+
+  const handleCreateBlankCustomTemplate = () => {
+    const now = Date.now();
+    const blankTpl: DiagramTemplate = {
+      id: `ctpl_${crypto.randomUUID().slice(0, 8)}`,
+      title: 'Custom Studio Template',
+      description: 'Reusable diagram layout created in Template Editor',
+      category: 'mind-map',
+      isCustom: true,
+      userId: user.id,
+      nodes: [
+        {
+          id: 'tpl-n1',
+          type: 'studio',
+          position: { x: 260, y: 160 },
+          style: { width: 210, height: 70 },
+          data: {
+            label: 'Template Anchor Node',
+            nodeKind: 'concept',
+            bgColor: '#EDE9FE',
+            borderColor: '#6D4AFF',
+            textColor: '#1C1B22',
+            borderStyle: 'solid',
+            borderWidth: 1.5,
+            shape: 'rounded',
+          },
+        },
+      ],
+      edges: [],
+      createdAt: now,
+      updatedAt: now,
+    };
+    onOpenTemplateEditor(blankTpl);
+  };
+
+  const sidebarContent = (
+    <div className="h-full flex flex-col justify-between bg-white">
+      <div>
+        <div className="h-16 px-5 border-b border-[#E4E2EC] flex items-center justify-between">
+          <button
+            type="button"
+            onClick={onGoLanding}
+            className="font-display text-lg font-bold tracking-tight text-[#1C1B22] hover:text-[#6D4AFF] transition-colors cursor-pointer"
+          >
+            IdeaCanvas
+          </button>
+          <div className="flex items-center gap-2">
+            <span className="text-xs text-[#6E6B7D]">Studio</span>
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(false)}
+              className="md:hidden p-1.5 rounded-lg text-[#6E6B7D] hover:bg-[#F5F3FF] cursor-pointer"
+              aria-label="Close sidebar"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="p-3 space-y-1">
+          {(
+            [
+              { id: 'all', label: 'All Boards', count: activeBoards.length, icon: FilePlus2 },
+              {
+                id: 'recent',
+                label: 'Recent Boards',
+                count: Math.min(8, activeBoards.length),
+                icon: RotateCcw,
+              },
+              {
+                id: 'favorites',
+                label: 'Favorites',
+                count: activeBoards.filter((b) => b.isFavorite).length,
+                icon: Star,
+              },
+              {
+                id: 'templates',
+                label: 'Templates',
+                count: allTemplates.length,
+                icon: LayoutTemplate,
+              },
+              {
+                id: 'trash',
+                label: 'Recently Deleted',
+                count: trashedBoards.length,
+                icon: Trash2,
+              },
+              { id: 'settings', label: 'Account Settings', count: null, icon: Settings },
+            ] as const
+          ).map((item) => {
+            const Icon = item.icon;
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => {
+                  onChangeTab(item.id);
+                  if (item.id !== 'all') setSelectedFolderId('all');
