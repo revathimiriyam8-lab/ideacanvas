@@ -518,3 +518,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                     </g>
 
                     {[
+                      { x: 25, y: 48, title: 'User Research', sub: '14 interviews', idx: 0 },
+                      { x: 25, y: 218, title: 'Canvas Engine', sub: 'Snap & Resize', idx: 1 },
+                      { x: 435, y: 48, title: 'System Flows', sub: 'Logic gates', idx: 2 },
+                      { x: 435, y: 218, title: 'Vector Export', sub: 'PNG · SVG · JSON', idx: 3 },
+                    ].map((node) => {
+                      const active = activePulseStep === node.idx;
+                      return (
+                        <g
+                          key={node.title}
+                          className="cursor-pointer"
+                          onClick={() => setSelectedDemoNode(node.title)}
+                        >
+                          <rect
+                            x={node.x}
+                            y={node.y}
+                            width="142"
+                            height="54"
+                            rx="10"
+                            fill={active ? '#F5F3FF' : '#FFFFFF'}
+                            stroke={active ? '#6D4AFF' : '#D4D0E5'}
+                            strokeWidth={active ? 2 : 1.5}
+                            className="transition-all duration-300"
+                          />
+                          <text
+                            x={node.x + 71}
+                            y={node.y + 24}
+                            textAnchor="middle"
+                            fill="#1C1B22"
+                            fontSize="12.5"
+                            fontWeight="600"
+                          >
+                            {node.title}
+                          </text>
+                          <text
+                            x={node.x + 71}
+                            y={node.y + 41}
+                            textAnchor="middle"
+                            fill="#6E6B7D"
+                            fontSize="10.5"
+                          >
+                            {node.sub}
+                          </text>
+                        </g>
+                      );
+                    })}
+                  </svg>
+                )}
+
+                {demoMode === 'flowchart' && (
+                  <svg viewBox="0 0 600 320" className="w-full max-w-[580px] h-auto">
+                    <path
+                      d="M300 62 L300 100"
+                      stroke={activePulseStep === 0 ? '#6D4AFF' : '#9E99B3'}
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                    <path
+                      d="M238 145 L145 145 L145 210"
+                      stroke={activePulseStep === 1 ? '#6D4AFF' : '#9E99B3'}
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                    <path
+                      d="M362 145 L455 145 L455 210"
+                      stroke={activePulseStep === 2 ? '#6D4AFF' : '#9E99B3'}
+                      strokeWidth="2"
+                      fill="none"
+                    />
+                    <path
+                      d="M145 266 L145 288 L455 288 L455 266"
+                      stroke={activePulseStep === 3 ? '#6D4AFF' : '#D4D0E5'}
+                      strokeDasharray="5 4"
+                      strokeWidth="1.75"
+                      fill="none"
+                    />
+
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => setSelectedDemoNode('Start Request')}
+                    >
+                      <rect x="225" y="18" width="150" height="44" rx="22" fill="#1C1B22" />
+                      <text
+                        x="300"
+                        y="45"
+                        textAnchor="middle"
+                        fill="#FFFFFF"
+                        fontSize="12.5"
+                        fontWeight="600"
+                      >
+                        Start Request
+                      </text>
+                    </g>
+
+                    <g
+                      className="cursor-pointer"
+                      onClick={() => setSelectedDemoNode('Validate Input')}
+                    >
+                      <polygon
+                        points="300,100 365,145 300,190 235,145"
+                        fill={activePulseStep === 0 ? '#EDE9FE' : '#F5F3FF'}
+                        stroke="#6D4AFF"
+                        strokeWidth="2"
+                      />
+                      <text
