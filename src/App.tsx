@@ -81,3 +81,86 @@ function serializeRouteToHash(route: AppRoute): string {
     case 'login':
       return '#/login';
     case 'register':
+      return '#/register';
+    case 'dashboard':
+      return route.tab && route.tab !== 'all' ? `#/dashboard/${route.tab}` : '#/dashboard';
+    case 'canvas':
+      return `#/canvas/${encodeURIComponent(route.boardId)}`;
+    case 'template-editor':
+      return `#/template-editor/${encodeURIComponent(route.templateId)}`;
+  }
+}
+
+function isProtectedView(route: AppRoute): boolean {
+  return (
+    route.view === 'dashboard' || route.view === 'canvas' || route.view === 'template-editor'
+  );
+}
+
+export default function App() {
+  const [route, setRoute] = useState<AppRoute>(() => parseHashRoute(window.location.hash).route);
+  const [session, setSession] = useState<AuthSession | null>(null);
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [boards, setBoards] = useState<Board[]>([]);
+  const [folders, setFolders] = useState<Folder[]>([]);
+  const [customTemplates, setCustomTemplates] = useState<DiagramTemplate[]>([]);
+  const [pendingTemplateId, setPendingTemplateId] = useState<string | null>(null);
+  const [pendingRedirectRoute, setPendingRedirectRoute] = useState<AppRoute | null>(null);
+  const [authNotice, setAuthNotice] = useState<string | null>(null);
+  const [booting, setBooting] = useState(true);
+
+  const navigate = useCallback((nextRoute: AppRoute, options?: { replace?: boolean }) => {
+    setRoute(nextRoute);
+    const targetHash = serializeRouteToHash(nextRoute);
+    if (window.location.hash !== targetHash) {
+      if (options?.replace) {
+        window.history.replaceState(null, '', targetHash);
+      } else {
+        window.location.hash = targetHash;
+      }
+    }
+  }, []);
+
+  const loadWorkspaceData = useCallback(async (activeUser: UserProfile) => {
+    await seedUserWorkspaceIfEmpty(activeUser.id, activeUser.name);
+    const [userBoards, userFolders, savedTemplates] = await Promise.all([
+      storage.getBoardsForUser(activeUser.id),
+      storage.getFoldersForUser(activeUser.id),
+      storage.getCustomTemplates(),
+    ]);
+    setBoards(userBoards);
+    setFolders(userFolders);
+    setCustomTemplates(savedTemplates.filter((t) => !t.userId || t.userId === activeUser.id));
+  }, []);
+
+  const expireAndRedirectToLogin = useCallback(
+    (message: string) => {
+      clearSession();
+      setSession(null);
+      setUser(null);
+      setBoards([]);
+      setFolders([]);
+      setCustomTemplates([]);
+      setAuthNotice(message);
+      navigate({ view: 'login' }, { replace: true });
+    },
+    [navigate]
+  );
+
+  // Initial boot: restore valid session, enforce guards & redirects
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const initialParsed = parseHashRoute(window.location.hash);
+        const hadRawSession = Boolean(localStorage.getItem(SESSION_KEY));
+        const stored = getStoredSession();
+
+        if (stored) {
+          const foundUser = await storage.getUserById(stored.userId);
+          if (foundUser && active) {
+            setSession(stored);
+            setUser(foundUser);
+            await loadWorkspaceData(foundUser);
+            if (isProtectedView(initialParsed.route)) {
+              navigate(initialParsed.route, { replace: true });
