@@ -164,3 +164,170 @@ function BoardMiniPreview({ board }: { board: Board }) {
               stroke={n.data.borderColor ?? '#D4D0E5'}
               strokeWidth="3"
             />
+          );
+        })}
+      </svg>
+    </div>
+  );
+}
+
+export const DashboardPage: React.FC<DashboardPageProps> = ({
+  user,
+  session,
+  boards,
+  folders,
+  customTemplates,
+  activeTab,
+  onChangeTab,
+  onOpenBoard,
+  onCreateBoard,
+  onUpdateBoard,
+  onPermanentDeleteBoard,
+  onEmptyTrash,
+  onCreateFolder,
+  onDeleteFolder,
+  onOpenTemplateEditor,
+  onDeleteCustomTemplate,
+  onRestoreWorkspaceBackup,
+  onRenewSession,
+  onUserUpdated,
+  onLogout,
+  onGoLanding,
+}) => {
+  const [mobileSidebarOpen, setMobileSidebarOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedFolderId, setSelectedFolderId] = useState<string | 'all'>('all');
+  const [selectedCategory, setSelectedCategory] = useState<DiagramCategory | 'all'>('all');
+
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [newTitle, setNewTitle] = useState('');
+  const [newCategory, setNewCategory] = useState<DiagramCategory>('mind-map');
+  const [newFolderId, setNewFolderId] = useState<string>('');
+  const [useStarterTemplate, setUseStarterTemplate] = useState(true);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [creatingBoard, setCreatingBoard] = useState(false);
+
+  const [showFolderPrompt, setShowFolderPrompt] = useState(false);
+  const [folderName, setFolderName] = useState('');
+  const [folderColor, setFolderColor] = useState('#6D4AFF');
+  const [folderError, setFolderError] = useState<string | null>(null);
+
+  const [feedbackBanner, setFeedbackBanner] = useState<{
+    type: 'ok' | 'err';
+    text: string;
+  } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const backupInputRef = useRef<HTMLInputElement>(null);
+
+  const [confirmDialog, setConfirmDialog] = useState<ConfirmDialogState | null>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
+
+  // Account Settings state
+  const [profileName, setProfileName] = useState(user.name);
+  const [profileRole, setProfileRole] = useState(user.role);
+  const [profileOrg, setProfileOrg] = useState(user.organization);
+  const [profileMsg, setProfileMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [currPass, setCurrPass] = useState('');
+  const [nextPass, setNextPass] = useState('');
+  const [passMsg, setPassMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const [sessionMsg, setSessionMsg] = useState<string | null>(null);
+  const [backupMsg, setBackupMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+
+  useEffect(() => {
+    setProfileName(user.name);
+    setProfileRole(user.role);
+    setProfileOrg(user.organization);
+  }, [user]);
+
+  const showBanner = (type: 'ok' | 'err', text: string) => {
+    setFeedbackBanner({ type, text });
+    window.setTimeout(() => {
+      setFeedbackBanner((curr) => (curr?.text === text ? null : curr));
+    }, 4500);
+  };
+
+  const activeBoards = useMemo(() => boards.filter((b) => !b.isDeleted), [boards]);
+  const trashedBoards = useMemo(() => boards.filter((b) => b.isDeleted), [boards]);
+
+  const allTemplates = useMemo(
+    () => [...customTemplates, ...BUILT_IN_TEMPLATES],
+    [customTemplates]
+  );
+
+  // Search across board metadata AND deep board contents (nodes, descriptions, comments)
+  const filteredBoards = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    let list = activeTab === 'trash' ? trashedBoards : activeBoards;
+
+    if (activeTab === 'favorites') {
+      list = list.filter((b) => b.isFavorite);
+    } else if (activeTab === 'recent') {
+      list = [...list].sort((a, b) => b.updatedAt - a.updatedAt).slice(0, 8);
+    }
+
+    if (activeTab !== 'trash' && selectedFolderId !== 'all') {
+      list = list.filter((b) => b.folderId === selectedFolderId);
+    }
+
+    if (selectedCategory !== 'all') {
+      list = list.filter((b) => b.category === selectedCategory);
+    }
+
+    if (!q) return list;
+
+    return list.filter((board) => {
+      if (
+        board.title.toLowerCase().includes(q) ||
+        board.description.toLowerCase().includes(q) ||
+        getModuleSpec(board.category).name.toLowerCase().includes(q)
+      ) {
+        return true;
+      }
+      const nodeHit = board.nodes.some(
+        (n) =>
+          n.data.label.toLowerCase().includes(q) ||
+          (n.data.description && n.data.description.toLowerCase().includes(q)) ||
+          (n.data.roleTitle && n.data.roleTitle.toLowerCase().includes(q))
+      );
+      if (nodeHit) return true;
+      return board.comments.some((c) => c.text.toLowerCase().includes(q));
+    });
+  }, [activeBoards, trashedBoards, activeTab, selectedFolderId, selectedCategory, searchQuery]);
+
+  const openCreateBoardModal = () => {
+    setCreateError(null);
+    setNewTitle('');
+    setShowCreateModal(true);
+  };
+
+  const handleCreateNewBoard = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setCreateError(null);
+    const trimmed = newTitle.trim();
+    if (trimmed.length < 2) {
+      setCreateError('Please enter a board title of at least 2 characters.');
+      return;
+    }
+
+    setCreatingBoard(true);
+    try {
+      const spec = getModuleSpec(newCategory);
+      const tpl =
+        BUILT_IN_TEMPLATES.find((t) => t.category === newCategory) ?? BUILT_IN_TEMPLATES[0];
+
+      const created: Board = useStarterTemplate
+        ? createBoardFromTemplate(user.id, tpl, {
+            title: trimmed,
+            folderId: newFolderId || null,
+          })
+        : {
+            id: `brd_${crypto.randomUUID().slice(0, 10)}`,
+            userId: user.id,
+            title: trimmed,
+            description: spec.description,
+            category: newCategory,
+            folderId: newFolderId || null,
+            isFavorite: false,
+            isDeleted: false,
+            deletedAt: null,
+            nodes: [],
