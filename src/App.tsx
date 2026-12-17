@@ -498,3 +498,87 @@ export default function App() {
     );
   }
 
+  if (route.view === 'canvas' && user) {
+    const activeBoard = boards.find((b) => b.id === route.boardId);
+    if (!activeBoard) {
+      return (
+        <div className="min-h-screen bg-[#FAFAFC] flex flex-col items-center justify-center p-6 text-center">
+          <h1 className="font-display text-lg font-bold text-[#1C1B22] mb-2">
+            Board not found
+          </h1>
+          <p className="text-sm text-[#6E6B7D] mb-5 max-w-sm">
+            This board does not exist in your local workspace or may have been permanently erased.
+          </p>
+          <button
+            type="button"
+            onClick={() => navigate({ view: 'dashboard', tab: 'all' })}
+            className="px-4 py-2 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg cursor-pointer"
+          >
+            Return to Dashboard
+          </button>
+        </div>
+      );
+    }
+
+    return (
+      <CanvasWorkspace
+        key={activeBoard.id}
+        mode="board"
+        user={user}
+        board={activeBoard}
+        onSaveBoard={handleUpdateBoard}
+        onSaveCustomTemplate={handleSaveCustomTemplate}
+        onBackToDashboard={() => navigate({ view: 'dashboard', tab: 'all' })}
+      />
+    );
+  }
+
+  if (route.view === 'template-editor' && user) {
+    const tpl =
+      [...customTemplates, ...BUILT_IN_TEMPLATES].find((t) => t.id === route.templateId) ??
+      customTemplates[0] ??
+      BUILT_IN_TEMPLATES[0];
+
+    return (
+      <CanvasWorkspace
+        key={`tpl_${tpl.id}`}
+        mode="template"
+        user={user}
+        template={tpl}
+        onSaveCustomTemplate={handleSaveCustomTemplate}
+        onBackToDashboard={() => navigate({ view: 'dashboard', tab: 'templates' })}
+      />
+    );
+  }
+
+  return (
+    <DashboardPage
+      user={user!}
+      session={session!}
+      boards={boards}
+      folders={folders}
+      customTemplates={customTemplates}
+      activeTab={route.view === 'dashboard' && route.tab ? route.tab : 'all'}
+      onChangeTab={(tab) => navigate({ view: 'dashboard', tab })}
+      onOpenBoard={(boardId) => navigate({ view: 'canvas', boardId })}
+      onCreateBoard={handleCreateBoard}
+      onUpdateBoard={handleUpdateBoard}
+      onPermanentDeleteBoard={handlePermanentDeleteBoard}
+      onEmptyTrash={handleEmptyTrash}
+      onCreateFolder={handleCreateFolder}
+      onDeleteFolder={handleDeleteFolder}
+      onOpenTemplateEditor={async (tpl) => {
+        if (!customTemplates.some((t) => t.id === tpl.id) && tpl.isCustom) {
+          await handleSaveCustomTemplate(tpl);
+        }
+        navigate({ view: 'template-editor', templateId: tpl.id });
+      }}
+      onDeleteCustomTemplate={handleDeleteCustomTemplate}
+      onRestoreWorkspaceBackup={handleRestoreWorkspaceBackup}
+      onRenewSession={handleRenewSession}
+      onUserUpdated={(updatedUser) => setUser(updatedUser)}
+      onLogout={handleLogout}
+      onGoLanding={() => navigate({ view: 'landing' })}
+    />
+  );
+}
