@@ -102,3 +102,107 @@ const FAQ_ITEMS = [
     a: 'You can export any board to high-resolution PNG, standalone vector SVG, or portable .ideacanvas.json files. JSON files can be imported back into any workspace with all nodes, styles, and comments intact.',
   },
   {
+    q: 'Can I customize templates or create my own?',
+    a: 'Yes. Every workspace includes a dedicated Template Editor where you can modify existing layouts or save any active board as a reusable custom template.',
+  },
+];
+
+function MiniSchematic({ category }: { category: DiagramCategory }) {
+  switch (category) {
+    case 'mind-map':
+      return (
+        <svg viewBox="0 0 220 110" className="w-full h-28" aria-hidden="true">
+          <path d="M110 55 C85 55, 75 28, 46 28" stroke="#A78BFA" strokeWidth="1.75" fill="none" />
+          <path d="M110 55 C85 55, 75 82, 46 82" stroke="#A78BFA" strokeWidth="1.75" fill="none" />
+          <path d="M110 55 C135 55, 145 28, 174 28" stroke="#A78BFA" strokeWidth="1.75" fill="none" />
+          <path d="M110 55 C135 55, 145 82, 174 82" stroke="#A78BFA" strokeWidth="1.75" fill="none" />
+          <rect x="78" y="42" width="64" height="26" rx="13" fill="#6D4AFF" />
+          <rect x="14" y="18" width="44" height="20" rx="6" fill="#EDE9FE" stroke="#6D4AFF" strokeWidth="1.2" />
+          <rect x="14" y="72" width="44" height="20" rx="6" fill="#FFFFFF" stroke="#D4D0E5" strokeWidth="1.2" />
+          <rect x="162" y="18" width="44" height="20" rx="6" fill="#EDE9FE" stroke="#6D4AFF" strokeWidth="1.2" />
+          <rect x="162" y="72" width="44" height="20" rx="6" fill="#FFFFFF" stroke="#D4D0E5" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'flowchart':
+    case 'decision-tree':
+      return (
+        <svg viewBox="0 0 220 110" className="w-full h-28" aria-hidden="true">
+          <path d="M110 26 L110 42" stroke="#6E6B7D" strokeWidth="1.5" />
+          <path d="M88 60 L54 60 L54 78" stroke="#6E6B7D" strokeWidth="1.5" fill="none" />
+          <path d="M132 60 L166 60 L166 78" stroke="#6E6B7D" strokeWidth="1.5" fill="none" />
+          <rect x="82" y="8" width="56" height="18" rx="9" fill="#1C1B22" />
+          <polygon points="110,40 136,60 110,80 84,60" fill="#F5F3FF" stroke="#6D4AFF" strokeWidth="1.5" />
+          <rect x="26" y="78" width="56" height="20" rx="5" fill="#FFFFFF" stroke="#D4D0E5" strokeWidth="1.2" />
+          <rect x="138" y="78" width="56" height="20" rx="5" fill="#EDE9FE" stroke="#6D4AFF" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'swot':
+      return (
+        <svg viewBox="0 0 220 110" className="w-full h-28" aria-hidden="true">
+          <rect x="22" y="10" width="84" height="42" rx="6" fill="#ECFDF5" stroke="#6EE7B7" strokeWidth="1.2" />
+          <rect x="114" y="10" width="84" height="42" rx="6" fill="#FFFBEB" stroke="#FCD34D" strokeWidth="1.2" />
+          <rect x="22" y="58" width="84" height="42" rx="6" fill="#F5F3FF" stroke="#C4B5FD" strokeWidth="1.2" />
+          <rect x="114" y="58" width="84" height="42" rx="6" fill="#FEF2F2" stroke="#FCA5A5" strokeWidth="1.2" />
+          <rect x="30" y="24" width="52" height="12" rx="3" fill="#FFFFFF" />
+          <rect x="122" y="24" width="52" height="12" rx="3" fill="#FFFFFF" />
+          <rect x="30" y="72" width="52" height="12" rx="3" fill="#FFFFFF" />
+          <rect x="122" y="72" width="52" height="12" rx="3" fill="#FFFFFF" />
+        </svg>
+      );
+    case 'org-chart':
+      return (
+        <svg viewBox="0 0 220 110" className="w-full h-28" aria-hidden="true">
+          <path d="M110 32 L110 50 M50 50 L170 50 M50 50 L50 68 M110 50 L110 68 M170 50 L170 68" stroke="#6E6B7D" strokeWidth="1.5" fill="none" />
+          <rect x="82" y="12" width="56" height="22" rx="5" fill="#1C1B22" />
+          <rect x="24" y="68" width="52" height="24" rx="5" fill="#EDE9FE" stroke="#6D4AFF" strokeWidth="1.2" />
+          <rect x="84" y="68" width="52" height="24" rx="5" fill="#FFFFFF" stroke="#D4D0E5" strokeWidth="1.2" />
+          <rect x="144" y="68" width="52" height="24" rx="5" fill="#FFFFFF" stroke="#D4D0E5" strokeWidth="1.2" />
+        </svg>
+      );
+    case 'timeline':
+      return (
+        <svg viewBox="0 0 220 110" className="w-full h-28" aria-hidden="true">
+          <line x1="20" y1="55" x2="200" y2="55" stroke="#6D4AFF" strokeWidth="2" />
+          <circle cx="44" cy="55" r="5" fill="#6D4AFF" />
+          <circle cx="110" cy="55" r="5" fill="#6D4AFF" />
+          <circle cx="176" cy="55" r="5" fill="#1C1B22" />
+          <rect x="20" y="20" width="48" height="24" rx="5" fill="#FFFFFF" stroke="#D4D0E5" strokeWidth="1.2" />
+          <rect x="86" y="66" width="48" height="24" rx="5" fill="#EDE9FE" stroke="#6D4AFF" strokeWidth="1.2" />
+          <rect x="152" y="20" width="48" height="24" rx="5" fill="#1C1B22" />
+        </svg>
+      );
+    default:
+      return (
+        <svg viewBox="0 0 220 110" className="w-full h-28" aria-hidden="true">
+          <rect x="16" y="18" width="54" height="72" rx="6" fill="#F5F3FF" stroke="#C4B5FD" strokeDasharray="4 3" />
+          <rect x="84" y="18" width="54" height="72" rx="6" fill="#F8F7FC" stroke="#D4D0E5" strokeDasharray="4 3" />
+          <rect x="152" y="18" width="54" height="72" rx="6" fill="#F5F3FF" stroke="#C4B5FD" strokeDasharray="4 3" />
+          <rect x="23" y="34" width="40" height="18" rx="4" fill="#FFFFFF" stroke="#6D4AFF" strokeWidth="1.2" />
+          <rect x="91" y="54" width="40" height="18" rx="4" fill="#EDE9FE" stroke="#6D4AFF" strokeWidth="1.2" />
+          <rect x="159" y="34" width="40" height="18" rx="4" fill="#1C1B22" />
+        </svg>
+      );
+  }
+}
+
+export const LandingPage: React.FC<LandingPageProps> = ({
+  onNavigateLogin,
+  onNavigateRegister,
+  onQuickDemoLogin,
+  onSelectTemplateIntent,
+  isAuthenticated,
+  onOpenDashboard,
+}) => {
+  const [demoMode, setDemoMode] = useState<DemoMode>('mind-map');
+  const [activePulseStep, setActivePulseStep] = useState<number>(0);
+  const [selectedDemoNode, setSelectedDemoNode] = useState<string>('Central Concept');
+  const [audience, setAudience] = useState<AudienceKey>('teams');
+  const [openFaq, setOpenFaq] = useState<number | null>(0);
+  const [demoLoading, setDemoLoading] = useState(false);
+  const [demoError, setDemoError] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setActivePulseStep((prev) => (prev + 1) % 4);
+    }, 1600);
