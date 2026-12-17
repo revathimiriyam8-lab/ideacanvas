@@ -726,3 +726,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                         className={`text-left p-4 rounded-lg border transition-transform duration-200 cursor-pointer ${q.bg} ${q.border} ${
                           activePulseStep === q.idx ? 'ring-2 ring-[#6D4AFF]' : ''
                         }`}
+                      >
+                        <div className="text-xs font-semibold text-[#1C1B22] mb-2">{q.title}</div>
+                        <div className="bg-white border border-[#E4E2EC] rounded-md p-2.5 text-xs text-[#4A4858]">
+                          {q.item}
+                        </div>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Features Asymmetric Bento Grid */}
+        <section id="features" className="border-t border-[#E4E2EC] bg-white py-20">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="max-w-2xl mb-12">
+              <h2
+                className="font-display text-3xl font-bold tracking-tight text-[#1C1B22] mb-3"
+                style={{ textWrap: 'balance' }}
+              >
+                Built for serious visual modeling, from first sketch to final walkthrough
+              </h2>
+              <p className="text-[#4A4858] text-base">
+                Every control on the canvas is tactile, keyboard-accessible, and backed by instant
+                local persistence.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div className="md:col-span-2 p-7 rounded-xl border border-[#E4E2EC] bg-[#FAFAFC]">
+                <div className="flex items-center gap-3 text-sm font-semibold text-[#6D4AFF] mb-3">
+                  <LayoutGrid className="w-4 h-4" />
+                  <span>01. Infinite Canvas Engine</span>
+                </div>
+                <h3 className="font-display text-xl font-semibold text-[#1C1B22] mb-2">
+                  Precision grid snapping, multi-select, resizing, and rich node blocks
+                </h3>
+                <p className="text-sm text-[#4A4858] leading-relaxed mb-5">
+                  Drag and drop concepts, decision diamonds, sticky notes, image attachments, and
+                  grouped containers. Edit text inline, customize colors and border styles, align
+                  multi-selected nodes, and step backward or forward with full Undo/Redo history.
+                </p>
+                <div className="flex flex-wrap gap-x-5 gap-y-2 text-xs text-[#6E6B7D]">
+                  <span>Pan & Zoom Viewport</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Snap-to-Grid Guides</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Directional Arrows & Labels</span>
+                  <span aria-hidden="true">·</span>
+                  <span>Image Attachments</span>
+                </div>
+              </div>
+
+              <div className="p-7 rounded-xl border border-[#E4E2EC] bg-[#F5F3FF]/50">
+                <div className="flex items-center gap-3 text-sm font-semibold text-[#6D4AFF] mb-3">
+                  <GitBranch className="w-4 h-4" />
+                  <span>02. Ten Diagram Modules</span>
+                </div>
+                <h3 className="font-display text-xl font-semibold text-[#1C1B22] mb-2">
+                  Domain presets for every thinking style
+                </h3>
+                <p className="text-sm text-[#4A4858] leading-relaxed">
+                  Switch smoothly between Mind Maps, Flowcharts, Org Charts, SWOT matrices, User
+                  Journeys, and Timelines with tailored node palettes.
+                </p>
+              </div>
+
+              <div className="p-7 rounded-xl border border-[#E4E2EC] bg-white">
+                <div className="flex items-center gap-3 text-sm font-semibold text-[#6D4AFF] mb-3">
+                  <MonitorPlay className="w-4 h-4" />
+                  <span>03. Presentation Mode</span>
+                </div>
+                <h3 className="font-display text-xl font-semibold text-[#1C1B22] mb-2">
+                  Node-by-node slide walkthroughs
+                </h3>
+                <p className="text-sm text-[#4A4858] leading-relaxed">
+                  Turn any dense diagram into an interactive guided presentation that smoothly pans
+                  and zooms the camera to each numbered step.
+                </p>
+              </div>
+
+              <div className="p-7 rounded-xl border border-[#E4E2EC] bg-white">
+                <div className="flex items-center gap-3 text-sm font-semibold text-[#6D4AFF] mb-3">
+                  <History className="w-4 h-4" />
+                  <span>04. Version Snapshots & Notes</span>
+                </div>
+                <h3 className="font-display text-xl font-semibold text-[#1C1B22] mb-2">
+                  Checkpoint and restore anytime
+                </h3>
+                <p className="text-sm text-[#4A4858] leading-relaxed">
+                  Save named version snapshots in IndexedDB, restore prior states in one click, and
+                  attach node-anchored review comments.
+                </p>
+              </div>
+
+              <div className="p-7 rounded-xl border border-[#E4E2EC] bg-white">
+                <div className="flex items-center gap-3 text-sm font-semibold text-[#6D4AFF] mb-3">
+                  <FileCode2 className="w-4 h-4" />
+                  <span>05. PNG, SVG & JSON Portability</span>
+                </div>
+                <h3 className="font-display text-xl font-semibold text-[#1C1B22] mb-2">
+                  Zero-lock-in exports and file import
