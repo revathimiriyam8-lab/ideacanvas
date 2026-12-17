@@ -934,3 +934,108 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
                 <h3 className="font-display text-2xl font-semibold text-[#1C1B22] mb-3">
                   {activeAudience.headline}
+                </h3>
+                <p className="text-sm text-[#4A4858] leading-relaxed mb-6">
+                  {activeAudience.summary}
+                </p>
+                <ul className="space-y-3 border-t border-[#E4E2EC] pt-5">
+                  {activeAudience.workflows.map((item, idx) => (
+                    <li key={item} className="flex items-start gap-3 text-sm text-[#1C1B22]">
+                      <span className="font-mono-tabular text-xs font-semibold text-[#6D4AFF] mt-0.5">
+                        0{idx + 1}.
+                      </span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* FAQ Section */}
+        <section id="faq" className="border-t border-[#E4E2EC] bg-[#FAFAFC] py-20">
+          <div className="max-w-4xl mx-auto px-6">
+            <h2 className="font-display text-3xl font-bold tracking-tight text-[#1C1B22] mb-8">
+              Frequently Asked Questions
+            </h2>
+            <div className="divide-y divide-[#E4E2EC] border border-[#E4E2EC] bg-white rounded-xl overflow-hidden">
+              {FAQ_ITEMS.map((item, idx) => {
+                const isOpen = openFaq === idx;
+                return (
+                  <div key={item.q}>
+                    <button
+                      type="button"
+                      onClick={() => setOpenFaq(isOpen ? null : idx)}
+                      className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#FAFAFC] transition-colors cursor-pointer"
+                    >
+                      <span className="font-display text-sm font-semibold text-[#1C1B22]">
+                        {item.q}
+                      </span>
+                      <ChevronDown
+                        className={`w-4 h-4 text-[#6E6B7D] shrink-0 transition-transform duration-200 ${
+                          isOpen ? 'rotate-180' : ''
+                        }`}
+                      />
+                    </button>
+                    {isOpen && (
+                      <div className="px-6 pb-5 text-sm text-[#4A4858] leading-relaxed">
+                        {item.a}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+
+            <div className="mt-8 p-4 rounded-xl border border-[#E4E2EC] bg-white flex items-start gap-3 text-xs text-[#4A4858]">
+              <ShieldAlert className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
+              <p>
+                <strong>Local Demo Authentication Notice:</strong> IdeaCanvas runs entirely in your
+                browser using IndexedDB and LocalStorage with zero external API keys or servers.
+                Local accounts are designed for studio prototyping and offline workflows, not
+                production enterprise security.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      {/* Quiet Footer */}
+      <footer className="border-t border-[#E4E2EC] bg-white py-10">
+        <div className="max-w-7xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-4">
+            <span className="font-display font-bold text-[#1C1B22]">IdeaCanvas</span>
+            <span className="text-xs text-[#6E6B7D]">Visual Thinking Studio</span>
+          </div>
+          <div className="flex items-center gap-6 text-xs text-[#4A4858]">
+            <a href="#features" className="hover:text-[#1C1B22]">
+              Features
+            </a>
+            <a href="#templates" className="hover:text-[#1C1B22]">
+              Templates
+            </a>
+            <a href="#use-cases" className="hover:text-[#1C1B22]">
+              Use Cases
+            </a>
+            <button
+              type="button"
+              onClick={onNavigateLogin}
+              className="hover:text-[#6D4AFF] cursor-pointer"
+            >
+              Sign In
+            </button>
+            <button
+              type="button"
+              onClick={onNavigateRegister}
+              className="hover:text-[#6D4AFF] cursor-pointer"
+            >
+              Create Account
+            </button>
+          </div>
+          <p className="text-xs text-[#6E6B7D]">Local-First Studio · 2026</p>
+        </div>
+      </footer>
+    </div>
+  );
+};
