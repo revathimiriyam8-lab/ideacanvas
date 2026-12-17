@@ -1330,3 +1330,170 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                   type="button"
                   onClick={() => {
                     onRenewSession();
+                    setSessionMsg('Session extended for 7 days.');
+                    window.setTimeout(() => setSessionMsg(null), 3000);
+                  }}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1C1B22] bg-[#F5F3FF] hover:bg-[#EDE9FE] border border-[#DDD6FE] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <RefreshCw className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                  <span>Renew Session (+7d)</span>
+                </button>
+              </div>
+
+              {/* Workspace Backup & Restore */}
+              <div className="bg-white border border-[#E4E2EC] rounded-xl p-6 space-y-4">
+                <div>
+                  <h2 className="font-display text-base font-semibold text-[#1C1B22]">
+                    Workspace Backup & Restore
+                  </h2>
+                  <p className="text-xs text-[#6E6B7D] mt-0.5">
+                    Export all {boards.length} boards, {folders.length} folders, and{' '}
+                    {customTemplates.length} custom templates as a single JSON archive, or restore
+                    from a saved backup.
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      exportWorkspaceBackup(user, boards, folders, customTemplates);
+                      setBackupMsg({ type: 'ok', text: 'Downloaded workspace backup JSON.' });
+                    }}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#1C1B22] hover:bg-[#6D4AFF] rounded-lg cursor-pointer"
+                  >
+                    <Download className="w-3.5 h-3.5" />
+                    <span>Download Full Backup (.json)</span>
+                  </button>
+                  <input
+                    ref={backupInputRef}
+                    type="file"
+                    accept=".json,application/json"
+                    onChange={handleBackupFileSelected}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => backupInputRef.current?.click()}
+                    className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1C1B22] bg-white border border-[#E4E2EC] hover:border-[#6D4AFF] rounded-lg cursor-pointer"
+                  >
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>Restore from Backup (.json)</span>
+                  </button>
+                </div>
+                {backupMsg && (
+                  <p
+                    className={`text-xs ${
+                      backupMsg.type === 'err' ? 'text-[#DC2626]' : 'text-[#16A34A]'
+                    }`}
+                  >
+                    {backupMsg.text}
+                  </p>
+                )}
+              </div>
+
+              <form
+                onSubmit={handleSaveProfile}
+                noValidate
+                className="bg-white border border-[#E4E2EC] rounded-xl p-6 space-y-4"
+              >
+                <h2 className="font-display text-base font-semibold text-[#1C1B22]">
+                  Profile Details
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#1C1B22] mb-1">
+                      Display Name
+                    </label>
+                    <input
+                      type="text"
+                      value={profileName}
+                      onChange={(e) => {
+                        setProfileName(e.target.value);
+                        setProfileMsg(null);
+                      }}
+                      className="w-full px-3 py-2 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#1C1B22] mb-1">Email</label>
+                    <input
+                      type="email"
+                      disabled
+                      value={user.email}
+                      className="w-full px-3 py-2 text-sm bg-[#FAFAFC] text-[#6E6B7D] border border-[#E4E2EC] rounded-lg"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#1C1B22] mb-1">Role</label>
+                    <input
+                      type="text"
+                      value={profileRole}
+                      onChange={(e) => setProfileRole(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#1C1B22] mb-1">
+                      Organization
+                    </label>
+                    <input
+                      type="text"
+                      value={profileOrg}
+                      onChange={(e) => setProfileOrg(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2">
+                  <span
+                    className={`text-xs ${
+                      profileMsg?.type === 'err' ? 'text-[#DC2626]' : 'text-[#16A34A]'
+                    }`}
+                  >
+                    {profileMsg?.text ?? ''}
+                  </span>
+                  <button
+                    type="submit"
+                    className="px-4 py-2 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg cursor-pointer"
+                  >
+                    Save Profile
+                  </button>
+                </div>
+              </form>
+
+              <form
+                onSubmit={handleChangePassword}
+                noValidate
+                className="bg-white border border-[#E4E2EC] rounded-xl p-6 space-y-4"
+              >
+                <h2 className="font-display text-base font-semibold text-[#1C1B22]">
+                  Update Local Password
+                </h2>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-medium text-[#1C1B22] mb-1">
+                      Current Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={currPass}
+                      onChange={(e) => setCurrPass(e.target.value)}
+                      className="w-full px-3 py-2 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-medium text-[#1C1B22] mb-1">
+                      New Password
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={nextPass}
+                      onChange={(e) => setNextPass(e.target.value)}
+                      placeholder="Minimum 6 characters"
+                      className="w-full px-3 py-2 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                </div>
+                <div className="flex items-center justify-between pt-2">
