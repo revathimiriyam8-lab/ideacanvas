@@ -80,3 +80,85 @@ export const AuthPage: React.FC<AuthPageProps> = ({
       setError(err instanceof Error ? err.message : 'Authentication failed.');
     } finally {
       setBusy(false);
+    }
+  };
+
+  const handleDemoAccess = async () => {
+    setError(null);
+    setBusy(true);
+    try {
+      const res = await loginAsDemoUser();
+      await onAuthenticated(res.user, res.session);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to initialize demo session.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFC] flex flex-col">
+      <header className="h-16 px-6 border-b border-[#E4E2EC] bg-white flex items-center justify-between">
+        <button
+          type="button"
+          onClick={onBackToLanding}
+          className="inline-flex items-center gap-2 text-sm font-medium text-[#4A4858] hover:text-[#1C1B22] cursor-pointer"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Back to IdeaCanvas</span>
+        </button>
+        <span className="font-display font-bold text-[#1C1B22]">IdeaCanvas</span>
+      </header>
+
+      <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
+        <div className="w-full max-w-4xl grid grid-cols-1 md:grid-cols-12 bg-white border border-[#E4E2EC] rounded-xl overflow-hidden">
+          {/* Left Context Column */}
+          <div className="md:col-span-5 bg-[#1C1B22] text-white p-6 sm:p-8 flex flex-col justify-between">
+            <div>
+              <p className="text-xs font-medium text-[#C4B5FD] mb-3">Visual Thinking Studio</p>
+              <h1 className="font-display text-2xl font-bold tracking-tight mb-4">
+                {mode === 'login'
+                  ? 'Sign in to access your boards and templates'
+                  : 'Create a local studio workspace'}
+              </h1>
+              <p className="text-sm text-[#D4D0E5] leading-relaxed mb-6">
+                Workspaces are isolated per profile and persisted locally inside your browser via
+                IndexedDB and LocalStorage.
+              </p>
+
+              <div className="p-4 rounded-lg bg-white/6 border border-white/12 text-xs text-[#E4E2EC] space-y-2">
+                <div className="font-semibold text-white">Demo Account Credentials</div>
+                <div className="font-mono-tabular text-[#C4B5FD]">
+                  Email: {DEMO_ACCOUNT_EMAIL}
+                </div>
+                <div className="font-mono-tabular text-[#C4B5FD]">
+                  Password: {DEMO_ACCOUNT_PASSWORD}
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDemoAccess}
+                  disabled={busy}
+                  className="mt-2 w-full py-2 px-3 rounded-md bg-[#6D4AFF] hover:bg-[#5B38E5] text-white font-medium transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  {busy ? 'Opening Demo Workspace...' : 'One-Click Demo Sign In'}
+                </button>
+              </div>
+            </div>
+
+            <div className="mt-8 pt-6 border-t border-white/12 flex items-start gap-2.5 text-xs text-[#D4D0E5]">
+              <ShieldAlert className="w-4 h-4 text-[#C4B5FD] shrink-0 mt-0.5" />
+              <span>
+                Local authentication is provided for offline demo and session workflow testing only.
+                It is not production-grade security.
+              </span>
+            </div>
+          </div>
+
+          {/* Right Form Column */}
+          <div className="md:col-span-7 p-6 sm:p-8">
+            <div className="flex items-center gap-1 p-1 bg-[#F5F3FF] rounded-lg mb-6 w-fit">
+              <button
+                type="button"
+                onClick={() => {
+                  setMode('login');
+                  setError(null);
