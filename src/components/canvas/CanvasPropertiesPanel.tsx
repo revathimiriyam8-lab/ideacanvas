@@ -271,3 +271,94 @@ export const CanvasPropertiesPanel: React.FC<CanvasPropertiesPanelProps> = ({
                     })
                   }
                   className="w-full px-2 py-1.5 text-xs border border-[#E4E2EC] rounded-md bg-white"
+                >
+                  <option value="positive">Positive</option>
+                  <option value="neutral">Neutral</option>
+                  <option value="friction">Friction</option>
+                </select>
+              </div>
+            )}
+          </div>
+        )}
+
+        <div>
+          <label className="block text-xs font-medium text-[#4A4858] mb-1.5">Color Presets</label>
+          <div className="flex flex-wrap gap-2">
+            {COLOR_SWATCHES.map((sw) => (
+              <button
+                key={sw.name}
+                type="button"
+                onClick={() =>
+                  onUpdateNodeData(node.id, {
+                    bgColor: sw.bg,
+                    borderColor: sw.border,
+                    textColor: sw.text,
+                  })
+                }
+                className={`w-6 h-6 rounded-md border cursor-pointer ${
+                  d.bgColor === sw.bg ? 'ring-2 ring-offset-1 ring-[#6D4AFF]' : ''
+                }`}
+                style={{ backgroundColor: sw.bg, borderColor: sw.border }}
+                title={sw.name}
+              />
+            ))}
+          </div>
+        </div>
+
+        <div className="grid grid-cols-3 gap-2">
+          <div>
+            <label className="block text-[11px] text-[#6E6B7D] mb-1">Fill</label>
+            <input
+              type="color"
+              value={d.bgColor || '#FFFFFF'}
+              onChange={(e) => onUpdateNodeData(node.id, { bgColor: e.target.value })}
+              className="w-full h-8 rounded border border-[#E4E2EC] cursor-pointer"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#6E6B7D] mb-1">Border</label>
+            <input
+              type="color"
+              value={d.borderColor || '#D4D0E5'}
+              onChange={(e) => onUpdateNodeData(node.id, { borderColor: e.target.value })}
+              className="w-full h-8 rounded border border-[#E4E2EC] cursor-pointer"
+            />
+          </div>
+          <div>
+            <label className="block text-[11px] text-[#6E6B7D] mb-1">Text</label>
+            <input
+              type="color"
+              value={d.textColor || '#1C1B22'}
+              onChange={(e) => onUpdateNodeData(node.id, { textColor: e.target.value })}
+              className="w-full h-8 rounded border border-[#E4E2EC] cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-2">
+          <div>
+            <label className="block text-xs font-medium text-[#4A4858] mb-1">Shape</label>
+            <select
+              value={d.shape ?? 'rounded'}
+              onChange={(e) =>
+                onUpdateNodeData(node.id, {
+                  shape: e.target.value as CanvasNodeData['shape'],
+                })
+              }
+              className="w-full px-2.5 py-1.5 text-xs bg-white border border-[#E4E2EC] rounded-md"
+            >
+              <option value="rounded">Rounded</option>
+              <option value="rectangle">Sharp</option>
+              <option value="pill">Pill</option>
+              <option value="diamond">Diamond</option>
+              <option value="sticky">Sticky</option>
+            </select>
+          </div>
+          <div>
+            <label className="block text-xs font-medium text-[#4A4858] mb-1">Border Style</label>
+            <select
+              value={d.borderStyle ?? 'solid'}
+              onChange={(e) =>
+                onUpdateNodeData(node.id, {
+                  borderStyle: e.target.value as CanvasNodeData['borderStyle'],
+                })
