@@ -164,3 +164,87 @@ export default function App() {
             await loadWorkspaceData(foundUser);
             if (isProtectedView(initialParsed.route)) {
               navigate(initialParsed.route, { replace: true });
+            } else {
+              // Redirect authenticated users visiting landing/login/register to dashboard
+              navigate({ view: 'dashboard', tab: 'all' }, { replace: true });
+            }
+            return;
+          }
+          clearSession();
+        }
+
+        if (!active) return;
+
+        if (isProtectedView(initialParsed.route)) {
+          setPendingRedirectRoute(initialParsed.route);
+          setAuthNotice(
+            hadRawSession
+              ? 'Your local session expired. Please sign in again to continue.'
+              : 'Please sign in to access your IdeaCanvas workspace.'
+          );
+          navigate({ view: 'login' }, { replace: true });
+        } else if (hadRawSession && (initialParsed.route.view === 'login' || initialParsed.route.view === 'register')) {
+          setAuthNotice('Your local session expired. Please sign in again.');
+          navigate(initialParsed.route, { replace: true });
+        } else if (initialParsed.isAppHash) {
+          navigate(initialParsed.route, { replace: true });
+        }
+      } finally {
+        if (active) setBooting(false);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [loadWorkspaceData, navigate]);
+
+  // Listen for browser back/forward hash navigation & enforce route guards
+  useEffect(() => {
+    if (booting) return;
+
+    const onHashChange = () => {
+      const { route: parsed } = parseHashRoute(window.location.hash);
+      const validSession = getStoredSession();
+      const authed = Boolean(user && validSession);
+
+      if (user && !validSession) {
+        if (isProtectedView(parsed)) {
+          setPendingRedirectRoute(parsed);
+        }
+        expireAndRedirectToLogin('Your local session expired. Please sign in again.');
+        return;
+      }
+
+      if (isProtectedView(parsed) && !authed) {
+        setPendingRedirectRoute(parsed);
+        setAuthNotice('Please sign in to access your IdeaCanvas workspace.');
+        navigate({ view: 'login' }, { replace: true });
+        return;
+      }
+
+      if ((parsed.view === 'login' || parsed.view === 'register') && authed) {
+        navigate({ view: 'dashboard', tab: 'all' }, { replace: true });
+        return;
+      }
+
+      setRoute(parsed);
+    };
+
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, [booting, user, navigate, expireAndRedirectToLogin]);
+
+  // Periodic & cross-tab session expiry enforcement
+  useEffect(() => {
+    if (!session || !user) return;
+
+    const checkSessionValidity = () => {
+      const stored = getStoredSession();
+      if (!stored || isSessionExpired(session) || stored.userId !== user.id) {
+        if (isProtectedView(route)) {
+          setPendingRedirectRoute(route);
+        }
+        expireAndRedirectToLogin('Your local session expired. Please sign in again.');
+      }
+    };
+
