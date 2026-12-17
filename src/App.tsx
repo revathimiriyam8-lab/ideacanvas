@@ -331,3 +331,87 @@ export default function App() {
     setSession(renewed);
   };
 
+  const handleCreateBoard = async (board: Board) => {
+    await storage.saveBoard(board);
+    setBoards((prev) => [board, ...prev.filter((b) => b.id !== board.id)]);
+  };
+
+  const handleUpdateBoard = useCallback(async (board: Board) => {
+    await storage.saveBoard(board);
+    setBoards((prev) =>
+      prev
+        .map((b) => (b.id === board.id ? board : b))
+        .sort((a, b) => b.updatedAt - a.updatedAt)
+    );
+  }, []);
+
+  const handlePermanentDeleteBoard = async (boardId: string) => {
+    await storage.deleteBoardPermanently(boardId);
+    setBoards((prev) => prev.filter((b) => b.id !== boardId));
+  };
+
+  const handleEmptyTrash = async () => {
+    const trashed = boards.filter((b) => b.isDeleted);
+    for (const b of trashed) {
+      await storage.deleteBoardPermanently(b.id);
+    }
+    setBoards((prev) => prev.filter((b) => !b.isDeleted));
+  };
+
+  const handleCreateFolder = async (folder: Folder) => {
+    await storage.saveFolder(folder);
+    setFolders((prev) => [...prev, folder]);
+  };
+
+  const handleDeleteFolder = async (folderId: string) => {
+    await storage.deleteFolder(folderId);
+    setFolders((prev) => prev.filter((f) => f.id !== folderId));
+    const affected = boards.filter((b) => b.folderId === folderId);
+    for (const b of affected) {
+      await storage.saveBoard({ ...b, folderId: null });
+    }
+    setBoards((prev) => prev.map((b) => (b.folderId === folderId ? { ...b, folderId: null } : b)));
+  };
+
+  const handleSaveCustomTemplate = async (tpl: DiagramTemplate) => {
+    await storage.saveCustomTemplate(tpl);
+    setCustomTemplates((prev) => [tpl, ...prev.filter((t) => t.id !== tpl.id)]);
+  };
+
+  const handleDeleteCustomTemplate = async (templateId: string) => {
+    await storage.deleteCustomTemplate(templateId);
+    setCustomTemplates((prev) => prev.filter((t) => t.id !== templateId));
+  };
+
+  const handleRestoreWorkspaceBackup = async (backup: {
+    boards: Board[];
+    folders: Folder[];
+    customTemplates: DiagramTemplate[];
+  }) => {
+    for (const f of backup.folders) {
+      await storage.saveFolder(f);
+    }
+    for (const b of backup.boards) {
+      await storage.saveBoard(b);
+    }
+    for (const t of backup.customTemplates) {
+      await storage.saveCustomTemplate(t);
+    }
+    setFolders((prev) => [...prev, ...backup.folders]);
+    setBoards((prev) =>
+      [...backup.boards, ...prev].sort((a, b) => b.updatedAt - a.updatedAt)
+    );
+    setCustomTemplates((prev) => [...backup.customTemplates, ...prev]);
+  };
+
+  if (booting) {
+    return (
+      <div className="min-h-screen bg-[#FAFAFC] flex items-center justify-center">
+        <div className="flex items-center gap-3 text-sm font-medium text-[#6E6B7D]">
+          <span className="w-4 h-4 rounded-full border-2 border-[#6D4AFF] border-t-transparent animate-spin" />
+          <span>Loading IdeaCanvas Studio...</span>
+        </div>
+      </div>
+    );
+  }
+
