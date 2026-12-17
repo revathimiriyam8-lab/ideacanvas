@@ -997,3 +997,170 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
                           confirmLabel: 'Empty Trash',
                           danger: true,
                           onConfirm: async () => {
+                            await onEmptyTrash();
+                            showBanner('ok', 'Emptied Recently Deleted.');
+                          },
+                        })
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] hover:bg-[#FEE2E2] rounded-lg cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                      <span>Empty Trash</span>
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {filteredBoards.length === 0 ? (
+                <div className="bg-white border border-[#E4E2EC] rounded-xl p-10 sm:p-12 text-center">
+                  <h2 className="font-display text-lg font-semibold text-[#1C1B22] mb-2">
+                    {activeTab === 'trash'
+                      ? 'Recently Deleted is empty'
+                      : searchQuery || selectedCategory !== 'all'
+                        ? 'No boards match your filters'
+                        : activeTab === 'favorites'
+                          ? 'No favorite boards yet'
+                          : 'No boards in this view yet'}
+                  </h2>
+                  <p className="text-sm text-[#6E6B7D] mb-6 max-w-md mx-auto">
+                    {activeTab === 'trash'
+                      ? 'Deleted boards appear here so you can restore them or permanently erase them.'
+                      : searchQuery || selectedCategory !== 'all'
+                        ? 'Try clearing your search query or switching the diagram category filter.'
+                        : activeTab === 'favorites'
+                          ? 'Click the star icon on any board card to pin it here for fast access.'
+                          : 'Create a new diagram board or start from one of the 10 built-in templates.'}
+                  </p>
+                  {(searchQuery || selectedCategory !== 'all') && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSearchQuery('');
+                        setSelectedCategory('all');
+                      }}
+                      className="mr-2 inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-[#1C1B22] bg-[#F5F3FF] hover:bg-[#EDE9FE] rounded-lg cursor-pointer"
+                    >
+                      Clear Filters
+                    </button>
+                  )}
+                  {activeTab !== 'trash' && activeTab !== 'favorites' && (
+                    <button
+                      type="button"
+                      onClick={openCreateBoardModal}
+                      className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Create Board</span>
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                  {filteredBoards.map((board) => {
+                    const mod = getModuleSpec(board.category);
+                    const folder = folders.find((f) => f.id === board.folderId);
+                    return (
+                      <div
+                        key={board.id}
+                        className="bg-white border border-[#E4E2EC] hover:border-[#6D4AFF] rounded-xl p-4 flex flex-col justify-between transition-colors"
+                      >
+                        <div>
+                          <div
+                            onClick={() => !board.isDeleted && onOpenBoard(board.id)}
+                            className={!board.isDeleted ? 'cursor-pointer' : ''}
+                          >
+                            <BoardMiniPreview board={board} />
+                          </div>
+
+                          <div className="mt-3.5 flex items-start justify-between gap-2">
+                            <button
+                              type="button"
+                              onClick={() => !board.isDeleted && onOpenBoard(board.id)}
+                              className="text-left font-display text-sm font-semibold text-[#1C1B22] hover:text-[#6D4AFF] transition-colors line-clamp-1 cursor-pointer"
+                            >
+                              {board.title}
+                            </button>
+                            {!board.isDeleted && (
+                              <button
+                                type="button"
+                                onClick={() => handleToggleFavorite(board)}
+                                className={`p-1 rounded transition-colors cursor-pointer ${
+                                  board.isFavorite
+                                    ? 'text-[#D97706]'
+                                    : 'text-[#9E99B3] hover:text-[#1C1B22]'
+                                }`}
+                                title={
+                                  board.isFavorite ? 'Remove from favorites' : 'Add to favorites'
+                                }
+                              >
+                                <Star
+                                  className="w-4 h-4"
+                                  fill={board.isFavorite ? 'currentColor' : 'none'}
+                                />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Zero-pill metadata */}
+                          <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6E6B7D]">
+                            <span>{mod.shortName}</span>
+                            <span aria-hidden="true">·</span>
+                            <span className="tabular-nums">{board.nodes.length} nodes</span>
+                            <span aria-hidden="true">·</span>
+                            <span>{formatRelativeTime(board.updatedAt)}</span>
+                            {folder && (
+                              <>
+                                <span aria-hidden="true">·</span>
+                                <span>{folder.name}</span>
+                              </>
+                            )}
+                          </div>
+                        </div>
+
+                        <div className="mt-4 pt-3 border-t border-[#E4E2EC] flex items-center justify-between gap-2">
+                          {board.isDeleted ? (
+                            <>
+                              <button
+                                type="button"
+                                onClick={() => handleRestoreBoard(board)}
+                                className="px-3 py-1.5 text-xs font-medium text-[#1C1B22] bg-[#F5F3FF] hover:bg-[#EDE9FE] rounded-md cursor-pointer"
+                              >
+                                Restore
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setConfirmDialog({
+                                    title: 'Delete Board Forever?',
+                                    message: `Permanently delete "${board.title}" and all its snapshots? This action cannot be undone.`,
+                                    confirmLabel: 'Delete Forever',
+                                    danger: true,
+                                    onConfirm: async () => {
+                                      await onPermanentDeleteBoard(board.id);
+                                      showBanner('ok', `Permanently deleted "${board.title}".`);
+                                    },
+                                  })
+                                }
+                                className="px-3 py-1.5 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] rounded-md cursor-pointer"
+                              >
+                                Delete Forever
+                              </button>
+                            </>
+                          ) : (
+                            <>
+                              <select
+                                value={board.folderId ?? ''}
+                                onChange={(e) => handleChangeFolder(board, e.target.value)}
+                                className="text-xs text-[#4A4858] bg-[#FAFAFC] border border-[#E4E2EC] rounded-md px-2 py-1 max-w-[130px] truncate"
+                                aria-label={`Move ${board.title} to folder`}
+                              >
+                                <option value="">Unfiled</option>
+                                {folders.map((f) => (
+                                  <option key={f.id} value={f.id}>
+                                    {f.name}
+                                  </option>
+                                ))}
+                              </select>
+
+                              <div className="flex items-center gap-1">
+                                <button
