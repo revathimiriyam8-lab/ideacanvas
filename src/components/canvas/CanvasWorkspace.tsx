@@ -686,3 +686,175 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
     const map: Record<string, number> = {};
     for (const c of comments) {
       if (c.nodeId && !c.resolved) {
+        map[c.nodeId] = (map[c.nodeId] ?? 0) + 1;
+      }
+    }
+    return map;
+  }, [comments]);
+
+  const enrichedNodes = useMemo(
+    () =>
+      nodes.map((n) => ({
+        ...n,
+        data: {
+          ...n.data,
+          _commentCount: commentCountMap[n.id] ?? 0,
+          _isPresentationFocus: activeSlideNode?.id === n.id,
+        },
+      })),
+    [nodes, commentCountMap, activeSlideNode]
+  );
+
+  const searchMatches = useMemo(() => {
+    const q = boardSearch.trim().toLowerCase();
+    if (!q) return [];
+    return nodes.filter(
+      (n) =>
+        n.data.label.toLowerCase().includes(q) ||
+        (n.data.description && n.data.description.toLowerCase().includes(q))
+    );
+  }, [boardSearch, nodes]);
+
+  const focusNodeInViewport = (node: StudioNode) => {
+    const w = Number(node.style?.width ?? 200);
+    const h = Number(node.style?.height ?? 72);
+    setNodes((nds) => nds.map((n) => ({ ...n, selected: n.id === node.id })));
+    reactFlow.setCenter(node.position.x + w / 2, node.position.y + h / 2, {
+      zoom: 1.15,
+      duration: 350,
+    });
+  };
+
+  const handleAddComment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!newCommentText.trim()) return;
+    const targetNode = selectedNodes[0];
+    const comment: BoardComment = {
+      id: `cmt_${crypto.randomUUID().slice(0, 8)}`,
+      nodeId: targetNode?.id,
+      authorName: user.name,
+      authorEmail: user.email,
+      text: newCommentText.trim(),
+      resolved: false,
+      createdAt: Date.now(),
+    };
+    setComments((prev) => [comment, ...prev]);
+    setNewCommentText('');
+  };
+
+  const handleSaveSnapshot = (e: React.FormEvent) => {
+    e.preventDefault();
+    const label =
+      newVersionLabel.trim() || `Checkpoint ${versions.length + 1} (${nodes.length} nodes)`;
+    const snap: BoardVersion = {
+      id: `ver_${crypto.randomUUID().slice(0, 8)}`,
+      label,
+      createdAt: Date.now(),
+      authorName: user.name,
+      nodes: cloneNodes(nodes),
+      edges: cloneEdges(edges),
+    };
+    setVersions((prev) => [snap, ...prev]);
+    setNewVersionLabel('');
+    showToast(`Saved snapshot "${label}".`);
+  };
+
+  const handleRestoreVersion = (ver: BoardVersion) => {
+    pushHistorySnapshot(nodes, edges);
+    setNodes(cloneNodes(ver.nodes));
+    setEdges(cloneEdges(ver.edges));
+    showToast(`Restored "${ver.label}".`);
+  };
+
+  const handleSaveTemplateAction = async () => {
+    if (mode === 'template' && title.trim().length < 2) {
+      showToast('Please enter a template title (at least 2 characters).');
+      return;
+    }
+    const now = Date.now();
+    const cleanNodes = cloneNodes(
+      nodes.map((n) => {
+        const { _commentCount, _isPresentationFocus, ...restData } = n.data as CanvasNodeData & {
+          _commentCount?: number;
+          _isPresentationFocus?: boolean;
+        };
+        return { ...n, selected: false, data: restData as CanvasNodeData };
+      })
+    );
+    const tpl: DiagramTemplate = {
+      id:
+        mode === 'template' && template?.isCustom
+          ? template.id
+          : `ctpl_${crypto.randomUUID().slice(0, 8)}`,
+      title: mode === 'template' ? title.trim() : `${title.trim() || 'Untitled'} Template`,
+      description: description || 'Custom template saved from IdeaCanvas Studio',
+      category,
+      isCustom: true,
+      userId: user.id,
+      nodes: cleanNodes,
+      edges: cloneEdges(edges),
+      createdAt: mode === 'template' && template ? template.createdAt : now,
+      updatedAt: now,
+    };
+    await onSaveCustomTemplate(tpl);
+    showToast(
+      mode === 'template'
+        ? 'Template changes saved to Gallery.'
+        : 'Saved board as a reusable Custom Template.'
+    );
+  };
+
+  const currentBoardForExport: Board = {
+    id: board?.id ?? template?.id ?? 'export',
+    userId: user.id,
+    title,
+    description,
+    category,
+    folderId: board?.folderId ?? null,
+    isFavorite: board?.isFavorite ?? false,
+    isDeleted: false,
+    deletedAt: null,
+    nodes,
+    edges,
+    viewport: reactFlow.getViewport(),
+    gridEnabled,
+    snapToGrid,
+    gridSize,
+    comments,
+    versions,
+    createdAt: board?.createdAt ?? Date.now(),
+    updatedAt: Date.now(),
+  };
+
+  return (
+    <div className="h-screen w-screen flex flex-col bg-[#FAFAFC] overflow-hidden">
+      {/* Top Studio Toolbar */}
+      {!presenting && (
+        <header className="h-14 px-3 sm:px-4 bg-white border-b border-[#E4E2EC] flex items-center justify-between gap-2 sm:gap-3 shrink-0 z-20">
+          <div className="flex items-center gap-1.5 sm:gap-3 min-w-0">
+            <button
+              type="button"
+              onClick={async () => {
+                await flushBoardSave();
+                onBackToDashboard();
+              }}
+              className="p-2 rounded-lg text-[#4A4858] hover:text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+              title="Back to Dashboard"
+              aria-label="Back to Dashboard"
+            >
+              <ArrowLeft className="w-4 h-4" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMobilePaletteOpen((v) => !v);
+                setMobileInspectorOpen(false);
+              }}
+              className={`lg:hidden p-2 rounded-lg border cursor-pointer ${
+                mobilePaletteOpen
+                  ? 'bg-[#EDE9FE] border-[#6D4AFF] text-[#4C2CE0]'
+                  : 'bg-white border-[#E4E2EC] text-[#4A4858]'
+              }`}
+              title="Toggle node tools"
+              aria-label="Toggle node tools"
