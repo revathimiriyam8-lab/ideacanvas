@@ -830,3 +830,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
                 </div>
                 <h3 className="font-display text-xl font-semibold text-[#1C1B22] mb-2">
                   Zero-lock-in exports and file import
+                </h3>
+                <p className="text-sm text-[#4A4858] leading-relaxed">
+                  Export crisp vector SVG diagrams, high-DPI PNG images, or portable JSON bundles
+                  that re-import into any workspace.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Template Previews — All 10 Diagram Modules */}
+        <section id="templates" className="border-t border-[#E4E2EC] bg-[#FAFAFC] py-20">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+              <div>
+                <h2
+                  className="font-display text-3xl font-bold tracking-tight text-[#1C1B22] mb-2"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Ten specialized diagramming modules ready to edit
+                </h2>
+                <p className="text-sm text-[#4A4858]">
+                  Click any template below to open it inside your authenticated IdeaCanvas studio.
+                </p>
+              </div>
+              <div className="text-xs text-[#6E6B7D] font-mono-tabular">
+                10 Interactive Templates
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+              {DIAGRAM_MODULES.map((mod) => {
+                const tpl = BUILT_IN_TEMPLATES.find((t) => t.category === mod.id);
+                return (
+                  <div
+                    key={mod.id}
+                    className="group bg-white border border-[#E4E2EC] hover:border-[#6D4AFF] rounded-xl p-4 flex flex-col justify-between transition-colors"
+                  >
+                    <div>
+                      <div className="bg-[#FAFAFC] border border-[#E4E2EC] rounded-lg mb-3 overflow-hidden">
+                        <MiniSchematic category={mod.id} />
+                      </div>
+                      <h3 className="font-display text-sm font-semibold text-[#1C1B22] mb-1">
+                        {mod.name}
+                      </h3>
+                      <p className="text-xs text-[#6E6B7D] leading-relaxed mb-4">
+                        {mod.description}
+                      </p>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => tpl && onSelectTemplateIntent(tpl.id)}
+                      className="w-full py-2 px-3 text-xs font-medium text-[#1C1B22] bg-[#F5F3FF] hover:bg-[#6D4AFF] hover:text-white rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                    >
+                      Use {mod.shortName}
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* Audience Benefits */}
+        <section id="use-cases" className="border-t border-[#E4E2EC] bg-white py-20">
+          <div className="max-w-7xl mx-auto px-6">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+              <div className="lg:col-span-5">
+                <h2
+                  className="font-display text-3xl font-bold tracking-tight text-[#1C1B22] mb-4"
+                  style={{ textWrap: 'balance' }}
+                >
+                  Designed for how students, teams, developers, and professionals think
+                </h2>
+                <p className="text-sm text-[#4A4858] leading-relaxed mb-6">
+                  Select a discipline to inspect how IdeaCanvas structures daily visual work.
+                </p>
+
+                <div className="flex flex-wrap gap-2">
+                  {(Object.keys(AUDIENCE_CONTENT) as AudienceKey[]).map((key) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setAudience(key)}
+                      className={`px-4 py-2 text-sm font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                        audience === key
+                          ? 'bg-[#1C1B22] text-white'
+                          : 'bg-[#F5F3FF] text-[#4A4858] hover:text-[#1C1B22]'
+                      }`}
+                    >
+                      {AUDIENCE_CONTENT[key].label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="lg:col-span-7 bg-[#FAFAFC] border border-[#E4E2EC] rounded-xl p-7">
+                <div className="flex items-center gap-2 text-xs text-[#6D4AFF] font-medium mb-2">
+                  <Layers className="w-4 h-4" />
+                  <span>{activeAudience.recommendedModules}</span>
+                </div>
+                <h3 className="font-display text-2xl font-semibold text-[#1C1B22] mb-3">
+                  {activeAudience.headline}
