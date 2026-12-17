@@ -514,3 +514,175 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
           imageUrl: result,
           attachmentName: file.name,
         });
+      }
+    };
+    reader.onerror = () => {
+      showToast('Failed to read image file.');
+    };
+    reader.readAsDataURL(file);
+    e.target.value = '';
+  };
+
+  const handleUpdateNodeData = (nodeId: string, patch: Partial<CanvasNodeData>) => {
+    setNodes((nds) =>
+      nds.map((n) => (n.id === nodeId ? { ...n, data: { ...n.data, ...patch } } : n))
+    );
+  };
+
+  const handleBatchUpdateNodes = (nodeIds: string[], patch: Partial<CanvasNodeData>) => {
+    pushHistorySnapshot(nodes, edges);
+    const idSet = new Set(nodeIds);
+    setNodes((nds) =>
+      nds.map((n) => (idSet.has(n.id) ? { ...n, data: { ...n.data, ...patch } } : n))
+    );
+  };
+
+  const handleUpdateEdgeData = (edgeId: string, patch: Partial<CanvasEdgeData>) => {
+    setEdges((eds) =>
+      eds.map((e) => (e.id === edgeId ? { ...e, data: { ...e.data, ...patch } } : e))
+    );
+  };
+
+  const handleAlignNodes = (modeAlign: 'left' | 'center' | 'right' | 'top' | 'distribute-h') => {
+    if (selectedNodes.length < 2) return;
+    pushHistorySnapshot(nodes, edges);
+    const ids = new Set(selectedNodes.map((n) => n.id));
+
+    if (modeAlign === 'distribute-h') {
+      const sorted = [...selectedNodes].sort((a, b) => a.position.x - b.position.x);
+      const firstX = sorted[0].position.x;
+      const lastX = sorted[sorted.length - 1].position.x;
+      const step = (lastX - firstX) / Math.max(1, sorted.length - 1);
+      const posMap = new Map(sorted.map((n, idx) => [n.id, firstX + idx * step]));
+      setNodes((nds) =>
+        nds.map((n) =>
+          posMap.has(n.id) ? { ...n, position: { ...n.position, x: posMap.get(n.id)! } } : n
+        )
+      );
+      return;
+    }
+
+    const minX = Math.min(...selectedNodes.map((n) => n.position.x));
+    const maxRight = Math.max(
+      ...selectedNodes.map((n) => n.position.x + Number(n.style?.width ?? 200))
+    );
+    const centerX = (minX + maxRight) / 2;
+    const minY = Math.min(...selectedNodes.map((n) => n.position.y));
+
+    setNodes((nds) =>
+      nds.map((n) => {
+        if (!ids.has(n.id)) return n;
+        const w = Number(n.style?.width ?? 200);
+        if (modeAlign === 'left') return { ...n, position: { ...n.position, x: minX } };
+        if (modeAlign === 'center')
+          return { ...n, position: { ...n.position, x: centerX - w / 2 } };
+        if (modeAlign === 'right')
+          return { ...n, position: { ...n.position, x: maxRight - w } };
+        return { ...n, position: { ...n.position, y: minY } };
+      })
+    );
+  };
+
+  const handleGroupSelected = () => {
+    if (selectedNodes.length < 2) return;
+    pushHistorySnapshot(nodes, edges);
+    let minX = Infinity;
+    let minY = Infinity;
+    let maxX = -Infinity;
+    let maxY = -Infinity;
+    for (const n of selectedNodes) {
+      const w = Number(n.style?.width ?? 200);
+      const h = Number(n.style?.height ?? 72);
+      minX = Math.min(minX, n.position.x);
+      minY = Math.min(minY, n.position.y);
+      maxX = Math.max(maxX, n.position.x + w);
+      maxY = Math.max(maxY, n.position.y + h);
+    }
+    const groupNode: StudioNode = {
+      id: `grp_${crypto.randomUUID().slice(0, 8)}`,
+      type: 'studio',
+      position: { x: minX - 24, y: minY - 44 },
+      zIndex: -1,
+      style: { width: maxX - minX + 48, height: maxY - minY + 68 },
+      data: {
+        label: 'Grouped Section',
+        nodeKind: 'group',
+        bgColor: '#F5F3FF',
+        borderColor: '#C4B5FD',
+        textColor: '#1C1B22',
+        borderStyle: 'dashed',
+        borderWidth: 1.5,
+        shape: 'rectangle',
+      },
+    };
+    setNodes((nds) => [groupNode, ...nds]);
+    showToast('Wrapped selection in a group container.');
+  };
+
+  const handleAddMindMapBranch = (parentNode: StudioNode) => {
+    pushHistorySnapshot(nodes, edges);
+    const childId = `n_${crypto.randomUUID().slice(0, 8)}`;
+    const childNode: StudioNode = {
+      id: childId,
+      type: 'studio',
+      position: {
+        x: parentNode.position.x + 260,
+        y: parentNode.position.y + (nodes.length % 3) * 56 - 40,
+      },
+      style: { width: 190, height: 68 },
+      data: {
+        label: 'New Branch Concept',
+        nodeKind: 'concept',
+        bgColor: '#EDE9FE',
+        borderColor: '#6D4AFF',
+        textColor: '#1C1B22',
+        borderStyle: 'solid',
+        borderWidth: 1.5,
+        shape: 'rounded',
+      },
+    };
+    const newEdge: StudioEdge = {
+      id: `e_${crypto.randomUUID().slice(0, 8)}`,
+      source: parentNode.id,
+      target: childId,
+      type: 'studio',
+      data: {
+        edgeKind: moduleSpec.defaultEdgeKind,
+        strokeColor: '#6E6B7D',
+        arrowEnd: true,
+      },
+    };
+    setNodes((nds) => [
+      ...nds.map((n) => ({ ...n, selected: false })),
+      { ...childNode, selected: true },
+    ]);
+    setEdges((eds) => [...eds, newEdge]);
+  };
+
+  const presentationSlides = useMemo(() => {
+    return [...nodes]
+      .filter((n) => n.data.nodeKind !== 'group')
+      .sort((a, b) => {
+        const ao = a.data.presentationOrder ?? 999;
+        const bo = b.data.presentationOrder ?? 999;
+        if (ao !== bo) return ao - bo;
+        return a.position.x - b.position.x || a.position.y - b.position.y;
+      });
+  }, [nodes]);
+
+  const activeSlideNode = presenting ? presentationSlides[slideIndex] ?? null : null;
+
+  useEffect(() => {
+    if (!presenting || !activeSlideNode) return;
+    const w = Number(activeSlideNode.style?.width ?? 200);
+    const h = Number(activeSlideNode.style?.height ?? 72);
+    reactFlow.setCenter(activeSlideNode.position.x + w / 2, activeSlideNode.position.y + h / 2, {
+      zoom: 1.35,
+      duration: 450,
+    });
+  }, [presenting, activeSlideNode, reactFlow]);
+
+  const commentCountMap = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const c of comments) {
+      if (c.nodeId && !c.resolved) {
