@@ -831,3 +831,169 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
         </div>
         <button
           type="button"
+          onClick={onLogout}
+          className="p-2 rounded-lg text-[#6E6B7D] hover:text-[#DC2626] hover:bg-[#FEF2F2] transition-colors cursor-pointer"
+          title="Sign out"
+          aria-label="Sign out"
+        >
+          <LogOut className="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFC] flex">
+      {/* Desktop Persistent Sidebar */}
+      <aside className="hidden md:block w-[264px] shrink-0 border-r border-[#E4E2EC]">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Slide-Over Sidebar */}
+      {mobileSidebarOpen && (
+        <div className="fixed inset-0 z-40 md:hidden flex">
+          <div
+            className="fixed inset-0 bg-[#1C1B22]/40"
+            onClick={() => setMobileSidebarOpen(false)}
+          />
+          <aside className="relative z-10 w-[272px] max-w-[85vw] h-full border-r border-[#E4E2EC] shadow-xl">
+            {sidebarContent}
+          </aside>
+        </div>
+      )}
+
+      {/* Main Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        {/* Top Workspace Header */}
+        <header className="h-16 px-4 sm:px-6 bg-white border-b border-[#E4E2EC] flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <button
+              type="button"
+              onClick={() => setMobileSidebarOpen(true)}
+              className="md:hidden p-2 rounded-lg border border-[#E4E2EC] text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+              aria-label="Open workspace navigation"
+            >
+              <Menu className="w-4 h-4" />
+            </button>
+            <div className="text-sm text-[#6E6B7D] flex items-center gap-2 truncate">
+              <span className="hidden sm:inline">Workspace</span>
+              <span className="hidden sm:inline">/</span>
+              <span className="font-medium text-[#1C1B22] truncate">
+                {activeTab === 'all' &&
+                  (selectedFolderId === 'all'
+                    ? 'All Boards'
+                    : folders.find((f) => f.id === selectedFolderId)?.name ?? 'Folder')}
+                {activeTab === 'recent' && 'Recent Boards'}
+                {activeTab === 'favorites' && 'Favorites'}
+                {activeTab === 'templates' && 'Template Gallery'}
+                {activeTab === 'trash' && 'Recently Deleted'}
+                {activeTab === 'settings' && 'Account Settings'}
+              </span>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".json,application/json"
+              onChange={handleImportFile}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-2 px-3 py-2 text-xs font-medium text-[#1C1B22] bg-white border border-[#E4E2EC] hover:border-[#6D4AFF] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Upload className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">Import JSON</span>
+            </button>
+            <button
+              type="button"
+              onClick={openCreateBoardModal}
+              className="inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              <Plus className="w-3.5 h-3.5" />
+              <span>Create Board</span>
+            </button>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto">
+          {feedbackBanner && (
+            <div
+              role={feedbackBanner.type === 'err' ? 'alert' : 'status'}
+              className={`mb-4 px-4 py-2.5 rounded-lg border text-xs font-medium flex items-center justify-between gap-3 ${
+                feedbackBanner.type === 'err'
+                  ? 'bg-[#FEF2F2] border-[#FECACA] text-[#991B1B]'
+                  : 'bg-[#EDE9FE] border-[#C4B5FD] text-[#3B28A8]'
+              }`}
+            >
+              <span>{feedbackBanner.text}</span>
+              <button
+                type="button"
+                onClick={() => setFeedbackBanner(null)}
+                className="p-0.5 rounded hover:bg-black/5 cursor-pointer"
+                aria-label="Dismiss notification"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
+
+          {/* Boards Views (All / Recent / Favorites / Trash) */}
+          {(activeTab === 'all' ||
+            activeTab === 'recent' ||
+            activeTab === 'favorites' ||
+            activeTab === 'trash') && (
+            <div>
+              {/* Search & Category Filter Bar */}
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <div className="relative flex-1 max-w-md">
+                  <Search className="w-4 h-4 text-[#6E6B7D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={searchQuery}
+                    onChange={(e) => setSearchQuery(e.target.value)}
+                    placeholder="Search boards, node labels, descriptions, comments..."
+                    className="w-full pl-10 pr-8 py-2 text-sm bg-white border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                  />
+                  {searchQuery && (
+                    <button
+                      type="button"
+                      onClick={() => setSearchQuery('')}
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6E6B7D] hover:text-[#1C1B22] cursor-pointer"
+                      aria-label="Clear search"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    value={selectedCategory}
+                    onChange={(e) =>
+                      setSelectedCategory(e.target.value as DiagramCategory | 'all')
+                    }
+                    className="px-3 py-2 text-xs font-medium bg-white border border-[#E4E2EC] rounded-lg text-[#1C1B22] focus:outline-none focus:border-[#6D4AFF]"
+                    aria-label="Filter by diagram category"
+                  >
+                    <option value="all">All Diagram Types</option>
+                    {DIAGRAM_MODULES.map((m) => (
+                      <option key={m.id} value={m.id}>
+                        {m.name}
+                      </option>
+                    ))}
+                  </select>
+
+                  {activeTab === 'trash' && trashedBoards.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setConfirmDialog({
+                          title: 'Empty Recently Deleted?',
+                          message: `Permanently delete all ${trashedBoards.length} board(s) in Recently Deleted? This cannot be undone.`,
+                          confirmLabel: 'Empty Trash',
+                          danger: true,
+                          onConfirm: async () => {
