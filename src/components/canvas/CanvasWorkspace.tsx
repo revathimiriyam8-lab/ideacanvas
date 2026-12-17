@@ -1202,3 +1202,175 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-[#E4E2EC] hover:border-[#6D4AFF] text-xs font-medium text-[#1C1B22] flex items-center gap-2 cursor-pointer"
                 >
                   <Square className="w-3.5 h-3.5 text-[#6D4AFF]" />
+                  <span>Group Container</span>
+                </button>
+
+                <input
+                  ref={imageInputRef}
+                  type="file"
+                  accept="image/*"
+                  onChange={handleImageUpload}
+                  className="hidden"
+                />
+                <button
+                  type="button"
+                  onClick={() => imageInputRef.current?.click()}
+                  className="w-full px-3 py-2 rounded-lg border border-[#E4E2EC] hover:border-[#6D4AFF] text-xs font-medium text-[#1C1B22] flex items-center gap-2 cursor-pointer"
+                >
+                  <ImagePlus className="w-3.5 h-3.5 text-[#1C1B22]" />
+                  <span>Attach Image</span>
+                </button>
+              </div>
+            </div>
+          </aside>
+        )}
+
+        {/* Infinite Canvas Viewport */}
+        <div ref={canvasWrapperRef} className="flex-1 h-full relative bg-[#FAFAFC]">
+          <ReactFlow
+            nodes={enrichedNodes}
+            edges={edges}
+            onNodesChange={onNodesChange}
+            onEdgesChange={onEdgesChange}
+            onNodeDragStart={() => pushHistorySnapshot(nodes, edges)}
+            onSelectionDragStart={() => pushHistorySnapshot(nodes, edges)}
+            onConnect={onConnect}
+            onDrop={onDrop}
+            onDragOver={onDragOver}
+            onMoveEnd={(_ev, vp) => setViewportState(vp)}
+            nodeTypes={nodeTypes}
+            edgeTypes={edgeTypes}
+            snapToGrid={snapToGrid}
+            snapGrid={[gridSize, gridSize]}
+            defaultViewport={mode === 'board' && board?.viewport ? board.viewport : undefined}
+            fitView={!(mode === 'board' && board?.viewport && initialNodes.length > 0)}
+            deleteKeyCode={null}
+            multiSelectionKeyCode="Shift"
+            selectionOnDrag={false}
+            panOnDrag
+          >
+            {gridEnabled && (
+              <Background
+                variant={BackgroundVariant.Dots}
+                gap={gridSize}
+                size={1.25}
+                color="#D4D0E5"
+              />
+            )}
+            <Controls position="bottom-left" />
+            <MiniMap
+              position="bottom-right"
+              className="hidden sm:block"
+              nodeColor={(n) => (n.data?.bgColor as string) || '#EDE9FE'}
+              maskColor="rgba(250, 250, 252, 0.72)"
+            />
+          </ReactFlow>
+
+          {nodes.length === 0 && !presenting && (
+            <div className="pointer-events-none absolute inset-0 flex items-center justify-center p-6">
+              <div className="pointer-events-auto max-w-sm bg-white/95 border border-[#E4E2EC] rounded-xl p-5 text-center shadow-xs">
+                <h3 className="font-display text-sm font-semibold text-[#1C1B22] mb-1">
+                  Empty {moduleSpec.shortName} Canvas
+                </h3>
+                <p className="text-xs text-[#6E6B7D] mb-4">
+                  Click or drag presets from the left tools panel to start mapping ideas.
+                </p>
+                {moduleSpec.palettePresets[0] && (
+                  <button
+                    type="button"
+                    onClick={() => addNodeAtPosition(moduleSpec.palettePresets[0])}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5" />
+                    <span>Add {moduleSpec.palettePresets[0].label}</span>
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {presenting && (
+            <div className="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 bg-[#1C1B22] text-white px-5 py-3 rounded-xl shadow-xl flex items-center gap-5 border border-white/15">
+              <div className="min-w-[160px]">
+                <div className="text-[11px] text-[#C4B5FD] font-mono-tabular">
+                  Slide {slideIndex + 1} of {presentationSlides.length}
+                </div>
+                <div className="text-sm font-semibold truncate max-w-[260px]">
+                  {activeSlideNode?.data.label ?? title}
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSlideIndex((i) => Math.max(0, i - 1))}
+                  disabled={slideIndex === 0}
+                  className="p-2 rounded-lg bg-white/10 hover:bg-white/20 disabled:opacity-35 cursor-pointer"
+                  title="Previous node"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSlideIndex((i) => Math.min(presentationSlides.length - 1, i + 1))
+                  }
+                  disabled={slideIndex >= presentationSlides.length - 1}
+                  className="p-2 rounded-lg bg-[#6D4AFF] hover:bg-[#5B38E5] disabled:opacity-35 cursor-pointer"
+                  title="Next node"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPresenting(false)}
+                  className="ml-2 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-xs font-medium cursor-pointer"
+                >
+                  Exit
+                </button>
+              </div>
+            </div>
+          )}
+
+          {toast && (
+            <div className="absolute top-4 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg bg-[#1C1B22] text-white text-xs font-medium shadow-md">
+              {toast}
+            </div>
+          )}
+        </div>
+
+        {/* Comments or Version History Drawer */}
+        {!presenting && sideDrawer !== 'none' && (
+          <aside className="fixed inset-y-14 right-0 z-30 lg:static w-80 max-w-[90vw] shrink-0 bg-white border-l border-[#E4E2EC] flex flex-col shadow-xl lg:shadow-none">
+            <div className="h-12 px-4 border-b border-[#E4E2EC] flex items-center justify-between">
+              <h3 className="font-display text-sm font-semibold text-[#1C1B22]">
+                {sideDrawer === 'comments' ? 'Board Comments & Notes' : 'Version Snapshots'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setSideDrawer('none')}
+                className="p-1 rounded hover:bg-[#F5F3FF] text-[#6E6B7D] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            {sideDrawer === 'comments' && (
+              <div className="flex-1 flex flex-col min-h-0">
+                <form
+                  onSubmit={handleAddComment}
+                  className="p-4 border-b border-[#E4E2EC] space-y-2.5"
+                >
+                  <div className="text-[11px] text-[#6E6B7D]">
+                    {selectedNodes[0]
+                      ? `Anchored to node: "${selectedNodes[0].data.label}"`
+                      : 'General board annotation (select a node to anchor)'}
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={newCommentText}
+                    onChange={(e) => setNewCommentText(e.target.value)}
+                    placeholder="Write a review comment or decision note..."
+                    className="w-full px-3 py-2 text-xs border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF] resize-none"
+                  />
+                  <button
+                    type="submit"
