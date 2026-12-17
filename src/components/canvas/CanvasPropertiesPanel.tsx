@@ -544,3 +544,95 @@ export const CanvasPropertiesPanel: React.FC<CanvasPropertiesPanelProps> = ({
         <h3 className="font-display text-sm font-semibold text-[#1C1B22]">Board Properties</h3>
         <p className="text-xs text-[#6E6B7D]">
           Click any node or connector to edit its style, or double-click a node to rename inline.
+        </p>
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-[#4A4858] mb-1">Title</label>
+        <input
+          type="text"
+          value={boardTitle}
+          onChange={(e) => onChangeBoardMeta({ title: e.target.value })}
+          className="w-full px-3 py-1.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-[#4A4858] mb-1">Description</label>
+        <textarea
+          rows={2}
+          value={boardDescription}
+          onChange={(e) => onChangeBoardMeta({ description: e.target.value })}
+          className="w-full px-3 py-1.5 text-xs border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF] resize-none"
+        />
+      </div>
+
+      <div>
+        <label className="block text-xs font-medium text-[#4A4858] mb-1">Diagram Module</label>
+        <select
+          value={category}
+          onChange={(e) => onChangeBoardMeta({ category: e.target.value as DiagramCategory })}
+          className="w-full px-3 py-2 text-xs bg-white border border-[#E4E2EC] rounded-lg"
+        >
+          {DIAGRAM_MODULES.map((m) => (
+            <option key={m.id} value={m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="pt-3 border-t border-[#E4E2EC] space-y-3">
+        <div className="text-xs font-semibold text-[#1C1B22]">Grid & Snapping</div>
+        <label className="flex items-center justify-between text-xs text-[#4A4858] cursor-pointer">
+          <span>Show Dot Grid</span>
+          <input
+            type="checkbox"
+            checked={gridEnabled}
+            onChange={(e) => onChangeBoardMeta({ gridEnabled: e.target.checked })}
+          />
+        </label>
+        <label className="flex items-center justify-between text-xs text-[#4A4858] cursor-pointer">
+          <span>Snap to Grid</span>
+          <input
+            type="checkbox"
+            checked={snapToGrid}
+            onChange={(e) => onChangeBoardMeta({ snapToGrid: e.target.checked })}
+          />
+        </label>
+        <div className="flex items-center justify-between text-xs text-[#4A4858]">
+          <span>Grid Increment</span>
+          <select
+            value={gridSize}
+            onChange={(e) => onChangeBoardMeta({ gridSize: Number(e.target.value) })}
+            className="px-2 py-1 text-xs bg-white border border-[#E4E2EC] rounded font-mono-tabular"
+          >
+            <option value={8}>8 px</option>
+            <option value={16}>16 px</option>
+            <option value={24}>24 px</option>
+          </select>
+        </div>
+      </div>
+
+      <div className="pt-3 border-t border-[#E4E2EC] space-y-1.5 text-[11px] text-[#6E6B7D]">
+        <div className="font-semibold text-[#4A4858]">Keyboard Shortcuts</div>
+        <div className="flex justify-between">
+          <span>Undo / Redo</span>
+          <span className="font-mono-tabular">Ctrl+Z / Ctrl+Y</span>
+        </div>
+        <div className="flex justify-between">
+          <span>Duplicate Node</span>
+          <span className="font-mono-tabular">Ctrl+D</span>
+        </div>
+        <div className="flex justify-between">
+          <span>Multi-Select</span>
+          <span className="font-mono-tabular">Shift + Drag</span>
+        </div>
+        <div className="flex justify-between">
+          <span>Delete Selection</span>
+          <span className="font-mono-tabular">Del / Backspace</span>
+        </div>
+      </div>
+    </aside>
+  );
+};
