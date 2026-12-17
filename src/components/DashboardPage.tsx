@@ -1164,3 +1164,169 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({
 
                               <div className="flex items-center gap-1">
                                 <button
+                                  type="button"
+                                  onClick={() => handleDuplicateBoard(board)}
+                                  className="p-1.5 rounded-md text-[#6E6B7D] hover:text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+                                  title="Duplicate board"
+                                >
+                                  <Copy className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => handleMoveToTrash(board)}
+                                  className="p-1.5 rounded-md text-[#6E6B7D] hover:text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                                  title="Move to Recently Deleted"
+                                >
+                                  <Trash2 className="w-3.5 h-3.5" />
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => onOpenBoard(board.id)}
+                                  className="ml-1 px-3 py-1 text-xs font-medium text-white bg-[#1C1B22] hover:bg-[#6D4AFF] rounded-md transition-colors cursor-pointer"
+                                >
+                                  Open
+                                </button>
+                              </div>
+                            </>
+                          )}
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* Templates Gallery & Template Editor Launcher */}
+          {activeTab === 'templates' && (
+            <div>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <div>
+                  <h1 className="font-display text-2xl font-bold text-[#1C1B22]">
+                    Template Gallery & Editor
+                  </h1>
+                  <p className="text-sm text-[#4A4858]">
+                    Launch any diagram module directly or customize layouts inside the Template
+                    Editor.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleCreateBlankCustomTemplate}
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium text-white bg-[#1C1B22] hover:bg-[#6D4AFF] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  <span>New Custom Template</span>
+                </button>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                {allTemplates.map((tpl) => {
+                  const mod = getModuleSpec(tpl.category);
+                  return (
+                    <div
+                      key={tpl.id}
+                      className="bg-white border border-[#E4E2EC] rounded-xl p-5 flex flex-col justify-between"
+                    >
+                      <div>
+                        <div className="flex items-center justify-between gap-2 text-xs text-[#6E6B7D] mb-2">
+                          <span>
+                            {mod.name} · {tpl.nodes.length} nodes
+                          </span>
+                          <span>{tpl.isCustom ? 'Custom Template' : 'Studio Built-in'}</span>
+                        </div>
+                        <h3 className="font-display text-base font-semibold text-[#1C1B22] mb-1.5">
+                          {tpl.title}
+                        </h3>
+                        <p className="text-xs text-[#4A4858] leading-relaxed mb-4">
+                          {tpl.description}
+                        </p>
+                      </div>
+
+                      <div className="pt-3 border-t border-[#E4E2EC] flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          onClick={() => onOpenTemplateEditor(tpl)}
+                          className="px-3 py-1.5 text-xs font-medium text-[#1C1B22] bg-[#F5F3FF] hover:bg-[#EDE9FE] rounded-md cursor-pointer"
+                        >
+                          Edit Template
+                        </button>
+                        <div className="flex items-center gap-1.5">
+                          {tpl.isCustom && (
+                            <button
+                              type="button"
+                              onClick={() =>
+                                setConfirmDialog({
+                                  title: 'Delete Custom Template?',
+                                  message: `Delete "${tpl.title}" from your template gallery?`,
+                                  confirmLabel: 'Delete Template',
+                                  danger: true,
+                                  onConfirm: async () => {
+                                    await onDeleteCustomTemplate(tpl.id);
+                                    showBanner('ok', `Deleted template "${tpl.title}".`);
+                                  },
+                                })
+                              }
+                              className="p-1.5 rounded-md text-[#6E6B7D] hover:text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
+                              title="Delete custom template"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => handleUseTemplate(tpl)}
+                            className="px-3 py-1.5 text-xs font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-md cursor-pointer"
+                          >
+                            Use Template
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Account Settings Tab */}
+          {activeTab === 'settings' && (
+            <div className="max-w-3xl space-y-6">
+              <div>
+                <h1 className="font-display text-2xl font-bold text-[#1C1B22]">
+                  Account & Workspace Settings
+                </h1>
+                <p className="text-sm text-[#4A4858]">
+                  Manage your local profile, session lifetime, credentials, and full workspace
+                  backups.
+                </p>
+              </div>
+
+              <div className="p-4 rounded-xl bg-white border border-[#E4E2EC] flex items-start gap-3 text-xs text-[#4A4858]">
+                <ShieldAlert className="w-4 h-4 text-[#6D4AFF] shrink-0 mt-0.5" />
+                <div>
+                  <strong>Local Session Active ({session.isDemo ? 'Demo Account' : 'Local Profile'}):</strong>{' '}
+                  Credentials and boards are stored in browser IndexedDB & LocalStorage. This local
+                  auth system is intended for offline studio use and demonstration, not production
+                  enterprise security.
+                </div>
+              </div>
+
+              {/* Session & Expiry Management */}
+              <div className="bg-white border border-[#E4E2EC] rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 font-display text-base font-semibold text-[#1C1B22]">
+                    <Clock className="w-4 h-4 text-[#6D4AFF]" />
+                    <span>Local Session Lifetime</span>
+                  </div>
+                  <p className="text-xs text-[#6E6B7D]">
+                    Expires {new Date(session.expiresAt).toLocaleString()} (
+                    {formatSessionRemaining(session.expiresAt)})
+                  </p>
+                  {sessionMsg && <p className="text-xs text-[#16A34A]">{sessionMsg}</p>}
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    onRenewSession();
