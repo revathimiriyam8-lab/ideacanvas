@@ -206,3 +206,107 @@ export const LandingPage: React.FC<LandingPageProps> = ({
     const timer = window.setInterval(() => {
       setActivePulseStep((prev) => (prev + 1) % 4);
     }, 1600);
+    return () => window.clearInterval(timer);
+  }, []);
+
+  const handleDemoClick = async () => {
+    setDemoError(null);
+    setDemoLoading(true);
+    try {
+      await onQuickDemoLogin();
+    } catch (err) {
+      setDemoError(err instanceof Error ? err.message : 'Could not launch demo workspace.');
+    } finally {
+      setDemoLoading(false);
+    }
+  };
+
+  const activeAudience = AUDIENCE_CONTENT[audience];
+
+  return (
+    <div className="min-h-screen bg-[#FAFAFC] text-[#1C1B22]">
+      {/* Strict 3-zone Top Bar Contract */}
+      <header className="sticky top-0 z-30 bg-[#FAFAFC]/92 backdrop-blur-md border-b border-[#E4E2EC]">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between gap-8">
+          <a
+            href="#top"
+            className="font-display text-lg font-bold tracking-tight text-[#1C1B22] whitespace-nowrap shrink-0"
+          >
+            IdeaCanvas
+          </a>
+
+          <nav className="hidden md:flex items-center gap-6 text-sm font-medium text-[#4A4858]">
+            <a
+              href="#features"
+              className="hover:text-[#1C1B22] transition-colors whitespace-nowrap shrink-0"
+            >
+              Features
+            </a>
+            <a
+              href="#templates"
+              className="hover:text-[#1C1B22] transition-colors whitespace-nowrap shrink-0"
+            >
+              Templates
+            </a>
+            <a
+              href="#use-cases"
+              className="hover:text-[#1C1B22] transition-colors whitespace-nowrap shrink-0"
+            >
+              Use Cases
+            </a>
+            <a
+              href="#faq"
+              className="hover:text-[#1C1B22] transition-colors whitespace-nowrap shrink-0"
+            >
+              FAQ
+            </a>
+            {!isAuthenticated && (
+              <button
+                type="button"
+                onClick={onNavigateLogin}
+                className="hover:text-[#6D4AFF] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Log In
+              </button>
+            )}
+          </nav>
+
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={isAuthenticated ? onOpenDashboard : onNavigateRegister}
+              className="px-4 py-2 text-sm font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              {isAuthenticated ? 'Open Studio' : 'Get Started'}
+            </button>
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              className="md:hidden p-2 rounded-lg border border-[#E4E2EC] text-[#1C1B22] hover:bg-[#F5F3FF] cursor-pointer"
+              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileMenuOpen}
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {mobileMenuOpen && (
+          <div className="md:hidden border-t border-[#E4E2EC] bg-white px-6 py-4 space-y-3">
+            <div className="flex flex-col space-y-2 text-sm font-medium text-[#4A4858]">
+              <a
+                href="#features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#1C1B22]"
+              >
+                Features
+              </a>
+              <a
+                href="#templates"
+                onClick={() => setMobileMenuOpen(false)}
+                className="py-1.5 hover:text-[#1C1B22]"
+              >
+                Templates
+              </a>
+              <a
+                href="#use-cases"
