@@ -342,3 +342,175 @@ const CanvasEditorInner: React.FC<CanvasWorkspaceProps> = ({
     );
   }, [selectedNodes, nodes, edges, pushHistorySnapshot, setNodes, setEdges]);
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === 'INPUT' ||
+          target.tagName === 'TEXTAREA' ||
+          target.tagName === 'SELECT' ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z') {
+        e.preventDefault();
+        if (e.shiftKey) handleRedo();
+        else handleUndo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'y') {
+        e.preventDefault();
+        handleRedo();
+      } else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'd') {
+        e.preventDefault();
+        handleDuplicateSelected();
+      } else if (e.key === 'Delete' || e.key === 'Backspace') {
+        handleDeleteSelected();
+      } else if (presenting && (e.key === 'ArrowRight' || e.key === ' ')) {
+        e.preventDefault();
+        setSlideIndex((i) => Math.min(Math.max(0, nodes.length - 1), i + 1));
+      } else if (presenting && e.key === 'ArrowLeft') {
+        e.preventDefault();
+        setSlideIndex((i) => Math.max(0, i - 1));
+      } else if (presenting && e.key === 'Escape') {
+        setPresenting(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [handleUndo, handleRedo, handleDuplicateSelected, handleDeleteSelected, presenting, nodes.length]);
+
+  const moduleSpec = useMemo(() => getModuleSpec(category), [category]);
+
+  const onConnect = useCallback(
+    (connection: Connection) => {
+      pushHistorySnapshot(nodes, edges);
+      const newEdge: StudioEdge = {
+        ...connection,
+        id: `e_${crypto.randomUUID().slice(0, 8)}`,
+        type: 'studio',
+        data: {
+          edgeKind: moduleSpec.defaultEdgeKind,
+          strokeColor: '#6E6B7D',
+          arrowEnd: true,
+          arrowStart: false,
+          dashed: false,
+        },
+      };
+      setEdges((eds) => addEdge(newEdge, eds));
+    },
+    [nodes, edges, pushHistorySnapshot, moduleSpec.defaultEdgeKind, setEdges]
+  );
+
+  const addNodeAtPosition = useCallback(
+    (
+      preset: {
+        nodeKind: CanvasNodeData['nodeKind'];
+        bgColor: string;
+        borderColor: string;
+        textColor: string;
+        shape?: CanvasNodeData['shape'];
+        defaultLabel: string;
+        roleTitle?: string;
+        department?: string;
+        phase?: string;
+        swotType?: CanvasNodeData['swotType'];
+        sentiment?: CanvasNodeData['sentiment'];
+        imageUrl?: string;
+        attachmentName?: string;
+      },
+      position?: { x: number; y: number }
+    ) => {
+      pushHistorySnapshot(nodes, edges);
+      const pos =
+        position ??
+        reactFlow.screenToFlowPosition({
+          x: window.innerWidth * 0.5,
+          y: window.innerHeight * 0.45,
+        });
+
+      const isGroup = preset.nodeKind === 'group';
+      const isSticky = preset.nodeKind === 'sticky';
+      const isImage = preset.nodeKind === 'image';
+      const isDiamond = preset.shape === 'diamond' || preset.nodeKind === 'decision';
+
+      const newNode: StudioNode = {
+        id: `n_${crypto.randomUUID().slice(0, 8)}`,
+        type: 'studio',
+        position: {
+          x: Math.round(pos.x / gridSize) * gridSize + (nodes.length % 4) * 16,
+          y: Math.round(pos.y / gridSize) * gridSize + (nodes.length % 4) * 16,
+        },
+        zIndex: isGroup ? -1 : 1,
+        style: {
+          width: isGroup ? 320 : isImage ? 240 : isDiamond ? 180 : 200,
+          height: isGroup ? 220 : isImage ? 190 : isSticky ? 105 : isDiamond ? 94 : 72,
+        },
+        data: {
+          label: preset.defaultLabel,
+          nodeKind: preset.nodeKind,
+          bgColor: preset.bgColor,
+          borderColor: preset.borderColor,
+          textColor: preset.textColor,
+          borderStyle: isGroup ? 'dashed' : 'solid',
+          borderWidth: 1.5,
+          shape: preset.shape ?? 'rounded',
+          roleTitle: preset.roleTitle,
+          department: preset.department,
+          phase: preset.phase,
+          swotType: preset.swotType,
+          sentiment: preset.sentiment,
+          votes: isSticky ? 0 : undefined,
+          imageUrl: preset.imageUrl,
+          attachmentName: preset.attachmentName,
+        },
+      };
+
+      setNodes((nds) => [
+        ...nds.map((n) => ({ ...n, selected: false })),
+        { ...newNode, selected: true },
+      ]);
+    },
+    [nodes, edges, pushHistorySnapshot, reactFlow, gridSize, setNodes]
+  );
+
+  const onDragOver = useCallback((e: React.DragEvent) => {
+    e.preventDefault();
+    e.dataTransfer.dropEffect = 'move';
+  }, []);
+
+  const onDrop = useCallback(
+    (e: React.DragEvent) => {
+      e.preventDefault();
+      const raw = e.dataTransfer.getData('application/ideacanvas-preset');
+      if (!raw) return;
+      const preset = JSON.parse(raw);
+      const pos = reactFlow.screenToFlowPosition({ x: e.clientX, y: e.clientY });
+      addNodeAtPosition(preset, pos);
+    },
+    [reactFlow, addNodeAtPosition]
+  );
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 4 * 1024 * 1024) {
+      showToast('Image must be smaller than 4 MB for local browser storage.');
+      e.target.value = '';
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const result = typeof reader.result === 'string' ? reader.result : '';
+      if (result) {
+        addNodeAtPosition({
+          nodeKind: 'image',
+          bgColor: '#FFFFFF',
+          borderColor: '#D4D0E5',
+          textColor: '#1C1B22',
+          shape: 'rounded',
+          defaultLabel: file.name.replace(/\.[^.]+$/, ''),
+          imageUrl: result,
+          attachmentName: file.name,
+        });
