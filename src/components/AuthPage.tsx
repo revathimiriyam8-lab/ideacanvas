@@ -244,3 +244,85 @@ export const AuthPage: React.FC<AuthPageProps> = ({
                   className="w-full px-3.5 py-2.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
                 />
               </div>
+
+              <div>
+                <label
+                  htmlFor="auth-password"
+                  className="block text-xs font-medium text-[#1C1B22] mb-1.5"
+                >
+                  Password
+                </label>
+                <div className="relative">
+                  <input
+                    id="auth-password"
+                    type={showPassword ? 'text' : 'password'}
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={mode === 'register' ? 'Minimum 6 characters' : 'Enter your password'}
+                    className="w-full pl-3.5 pr-10 py-2.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-[#6E6B7D] hover:text-[#1C1B22] cursor-pointer"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  >
+                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                  </button>
+                </div>
+              </div>
+
+              {mode === 'register' && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      htmlFor="auth-role"
+                      className="block text-xs font-medium text-[#1C1B22] mb-1.5"
+                    >
+                      Role
+                    </label>
+                    <input
+                      id="auth-role"
+                      type="text"
+                      value={role}
+                      onChange={(e) => setRole(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="auth-org"
+                      className="block text-xs font-medium text-[#1C1B22] mb-1.5"
+                    >
+                      Team / Organization
+                    </label>
+                    <input
+                      id="auth-org"
+                      type="text"
+                      value={organization}
+                      onChange={(e) => setOrganization(e.target.value)}
+                      className="w-full px-3.5 py-2.5 text-sm border border-[#E4E2EC] rounded-lg focus:outline-none focus:border-[#6D4AFF]"
+                    />
+                  </div>
+                </div>
+              )}
+
+              <button
+                type="submit"
+                disabled={busy}
+                className="w-full py-2.5 px-4 text-sm font-medium text-white bg-[#6D4AFF] hover:bg-[#5B38E5] rounded-lg transition-colors cursor-pointer disabled:opacity-60"
+              >
+                {busy
+                  ? 'Working...'
+                  : mode === 'login'
+                    ? 'Sign In to Workspace'
+                    : 'Create Local Account'}
+              </button>
+            </form>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+};
