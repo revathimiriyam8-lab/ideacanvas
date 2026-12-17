@@ -1,20 +1,93 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# IdeaCanvas — Visual Thinking Studio
 
-# Run and deploy your AI Studio app
+IdeaCanvas is a visual thinking and diagramming platform designed to help users organize ideas, develop concepts, and communicate information through interactive diagrams. It provides an infinite canvas with mind maps, flowcharts, visual notes, connectors, and diagram templates.
 
-This contains everything you need to run your app locally.
+## Features
 
-View your app in AI Studio: https://ai.studio/apps/0341184e-b979-4a4b-af5a-c2bb9b1838d4
+### Dashboard
+- Personal workspace
+- Recent boards
+- Create new boards
+- Template library
+- Favorites and folders
+- Search and filtering
+- Recently deleted boards
 
-## Run Locally
+### Infinite Canvas
+- Zoomable and pannable canvas
+- Drag-and-drop elements
+- Resizable nodes
+- Text editing
+- Sticky notes
+- Images and attachments
+- Connectors and directional arrows
+- Groups and containers
+- Grid and alignment
+- Snap-to-grid functionality
+- Multi-selection
 
-**Prerequisites:**  Node.js
+### Diagram Tools
+- Mind maps
+- Flowcharts
+- Process diagrams
+- Organization charts
+- Concept maps
+- Decision trees
+- User journey maps
+- SWOT analysis
+- Brainstorming boards
+- Timeline diagrams
 
+### Advanced Features
+- Undo and redo
+- Keyboard shortcuts
+- Board presentation mode
+- Board history
+- Version restoration
+- Diagram templates
+- Export to PNG, SVG, and JSON
+- Import previously saved boards
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+## Authentication
+- Registration and login
+- Protected workspace
+- Local session management
+- Logout
+- User profile settings
+
+Local authentication is intended for demonstration and portfolio use, not production-grade security.
+
+## Technology Stack
+- React
+- TypeScript
+- Vite
+- Tailwind CSS
+- React Flow
+- IndexedDB
+- LocalStorage
+
+## Storage
+Boards, diagrams, notes, and preferences are stored locally in the browser. No external database is required.
+
+## Installation
+
+```bash
+git clone <repository-url>
+cd ideacanvas
+npm install
+npm run dev
+```
+
+## Build
+
+```bash
+npm run build
+```
+
+## Project Goal
+
+To develop a complete visual collaboration and thinking environment for planning, brainstorming, diagramming, and organizing complex information.
+
+## License
+
+This project is developed for educational and portfolio purposes.
